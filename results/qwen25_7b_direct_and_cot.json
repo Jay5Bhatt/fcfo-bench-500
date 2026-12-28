@@ -1,0 +1,50 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "gpu": "Tesla T4",
+  "direct": {
+    "mode": "direct",
+    "eval_n": 90,
+    "exact_pct": 0.0,
+    "within_1pct_pct": 1.11,
+    "by_category": {
+      "us_2026_se_tax": {
+        "n": 30,
+        "exact": 0,
+        "within_1pct": 0
+      },
+      "runway_days": {
+        "n": 30,
+        "exact": 0,
+        "within_1pct": 0
+      },
+      "non_us_flat_tax": {
+        "n": 30,
+        "exact": 0,
+        "within_1pct": 1
+      }
+    }
+  },
+  "chain_of_thought": {
+    "mode": "chain_of_thought",
+    "eval_n": 90,
+    "exact_pct": 44.44,
+    "within_1pct_pct": 48.89,
+    "by_category": {
+      "us_2026_se_tax": {
+        "n": 30,
+        "exact": 0,
+        "within_1pct": 0
+      },
+      "runway_days": {
+        "n": 30,
+        "exact": 12,
+        "within_1pct": 15
+      },
+      "non_us_flat_tax": {
+        "n": 30,
+        "exact": 28,
+        "within_1pct": 29
+      }
+    }
+  }
+}
