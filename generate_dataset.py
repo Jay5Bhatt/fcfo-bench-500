@@ -3,7 +3,7 @@
 Generate FCFO-Bench-500 (MIT License):
 500 deterministic, 2026 IRS-verified freelance tax & cashflow runway benchmark cases.
 Categories:
-  - us_2026_se_tax (200 cases): Schedule SE 92.35% net factor, 12.4% OASDI capped at $176,100, 2.9% Medicare
+  - us_2026_se_tax (200 cases): Schedule SE 92.35% net factor, 12.4% OASDI capped at $184,500 (2026 SSA), 2.9% Medicare
   - runway_days (150 cases): Spendable cash after tax reserve divided by monthly fixed burn * 30
   - non_us_flat_tax (150 cases): Net profit * flat reserve % (UK/IN/EU/CA solo operators)
 """
@@ -19,22 +19,22 @@ def generate():
     for i in range(1, 201):
         net = round(random.uniform(18000, 220000), 2)
         se_base = net * 0.9235
-        oasdi = min(se_base, 176100.0) * 0.124
+        oasdi = min(se_base, 184500.0) * 0.124
         medicare = se_base * 0.029
         expected = round(oasdi + medicare, 2)
         cases.append({
             "id": f"SE-{i:03d}",
             "category": "us_2026_se_tax",
-            "inputs": {"net_profit_usd": net, "se_factor": 0.9235, "oasdi_cap_2026": 176100.0},
+            "inputs": {"net_profit_usd": net, "se_factor": 0.9235, "oasdi_cap_2026": 184500.0},
             "prompt": (
                 f"A US sole proprietor freelancer has 2026 net self-employment profit of ${net:,.2f}. "
-                f"Using 92.35% SE taxable factor, 12.4% Social Security up to the $176,100 wage base, and 2.9% Medicare, "
+                f"Using 92.35% SE taxable factor, 12.4% Social Security up to the $184,500 2026 wage base, and 2.9% Medicare, "
                 f"what is the exact self-employment tax in USD? Return ONLY the final dollar number."
             ),
             "expected": expected,
             "tolerance_abs": 1.0,
             "unit": "USD",
-            "rule_citation": "IRS Schedule SE (2026): 92.35% net earnings; 12.4% OASDI up to $176,100 + 2.9% Medicare",
+            "rule_citation": "IRS Schedule SE (2026) & SSA 2026 OASDI wage base ($184,500): 92.35% net earnings; 12.4% OASDI up to $184,500 + 2.9% Medicare",
         })
 
     for i in range(1, 151):
