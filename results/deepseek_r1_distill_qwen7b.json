@@ -1,0 +1,25 @@
+{
+  "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
+  "gpu": "Tesla T4",
+  "mode": "reasoning_cot_384tok",
+  "eval_n": 90,
+  "exact_pct": 31.11,
+  "within_1pct_pct": 31.11,
+  "by_category": {
+    "us_2026_se_tax": {
+      "n": 30,
+      "exact": 0,
+      "within_1pct": 0
+    },
+    "runway_days": {
+      "n": 30,
+      "exact": 12,
+      "within_1pct": 12
+    },
+    "non_us_flat_tax": {
+      "n": 30,
+      "exact": 16,
+      "within_1pct": 16
+    }
+  }
+}

@@ -20,7 +20,8 @@ By contrast, FreelanceCFO's production TypeScript engine (`maharshi878/freelance
 | System | Mode | Overall Exact (`<= $1` / `<= 0.5d`) | Overall Within 1% | US 2026 SE Tax | Runway Days | Non-US Flat Tax | Result File |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **FreelanceCFO Prod Engine (`src/lib/tax.ts`)** | Independent Node run (`n=500`) | **100.0%** (`500/500`) | **100.0%** | **100.0%** (`200/200`) | **100.0%** (`150/150`) | **100.0%** (`150/150`) | `results/freelancecfo_prod_engine_preds.jsonl` |
-| `Qwen/Qwen2.5-7B-Instruct` (4-bit NF4) | Step-by-step CoT (`n=90`) | `44.4%` (`40/90`) | `48.9%` (`44/90`) | `0.0%` (`0/30`) | `40.0%` (`12/30`) | `93.3%` (`28/30`) | `results/qwen25_7b_direct_and_cot.json` |
+| `Qwen/Qwen2.5-7B-Instruct` (4-bit NF4) | Step-by-step CoT (`n=90`, 190 tok) | `44.4%` (`40/90`) | `48.9%` (`44/90`) | `0.0%` (`0/30`) | `40.0%` (`12/30`) | `93.3%` (`28/30`) | `results/qwen25_7b_direct_and_cot.json` |
+| `deepseek-ai/DeepSeek-R1-Distill-Qwen-7B` (4-bit NF4) | Reasoning CoT (`n=90`, 384 tok cap) | `31.1%` (`28/90`) | `31.1%` (`28/90`) | `0.0%` (`0/30`) | `40.0%` (`12/30`) | `53.3%` (`16/30`) | `results/deepseek_r1_distill_qwen7b.json` |
 | `Qwen/Qwen2.5-7B-Instruct` (4-bit NF4) | Direct (`n=90`) | `0.0%` (`0/90`) | `1.1%` (`1/90`) | `0.0%` (`0/30`) | `0.0%` (`0/30`) | `0.0%` (`0/30`) | `results/qwen25_7b_direct_and_cot.json` |
 
 ## Dataset Breakdown (`dataset/fcfo_bench_500.jsonl`)
