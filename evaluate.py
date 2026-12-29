@@ -59,11 +59,15 @@ def score(dataset_path: Path, preds_path: Path, quiet: bool = False):
                 gold[row["id"]] = row
 
     by_cat = {}
+    by_group = {}
+    group_errors = {}
     seen_ids = set()
     abs_errors = []
     se_abs_errors = []
     is_raw_llm = False
     total_tokens = 0
+    cand_tokens_list = []
+    thought_tokens_list = []
     extract_sources = {"final": 0, "boxed": 0, "none": 0}
     raw_citations = {
         "cited_184500": 0,
@@ -86,10 +90,17 @@ def score(dataset_path: Path, preds_path: Path, quiet: bool = False):
             seen_ids.add(cid)
             r = gold[cid]
             c = r["category"]
+            g = r.get("group")
             by_cat.setdefault(c, {
                 "n": 0, "exact": 0, "within_1pct": 0, "wrong": 0, "truncated": 0, "no_final": 0
             })
             by_cat[c]["n"] += 1
+            if g:
+                by_group.setdefault(g, {
+                    "n": 0, "exact": 0, "within_1pct": 0, "wrong": 0, "truncated": 0, "no_final": 0
+                })
+                by_group[g]["n"] += 1
+                group_errors.setdefault(g, [])
 
             exp = r["expected"]
             tol = r.get("tolerance_abs", 1.0)
@@ -98,6 +109,10 @@ def score(dataset_path: Path, preds_path: Path, quiet: bool = False):
                 is_raw_llm = True
                 out_text = p["output"] or ""
                 total_tokens += int(p.get("output_tokens", 0))
+                if p.get("candidates_tokens") is not None:
+                    cand_tokens_list.append(int(p["candidates_tokens"]))
+                if p.get("thoughts_tokens") is not None:
+                    thought_tokens_list.append(int(p["thoughts_tokens"]))
                 if c == "us_2026_se_tax":
                     if "184,500" in out_text or "184500" in out_text:
                         raw_citations["cited_184500"] += 1
@@ -114,10 +129,14 @@ def score(dataset_path: Path, preds_path: Path, quiet: bool = False):
                 if hit_limit:
                     extract_sources["none"] += 1
                     by_cat[c]["truncated"] += 1
+                    if g:
+                        by_group[g]["truncated"] += 1
                     continue
                 extract_sources[src] += 1
                 if val is None:
                     by_cat[c]["no_final"] += 1
+                    if g:
+                        by_group[g]["no_final"] += 1
                     continue
             else:
                 raw_pred = p.get("prediction")
@@ -126,19 +145,30 @@ def score(dataset_path: Path, preds_path: Path, quiet: bool = False):
                 )
                 if val is None:
                     by_cat[c]["no_final"] += 1
+                    if g:
+                        by_group[g]["no_final"] += 1
                     continue
 
             err = abs(val - exp)
             abs_errors.append(err)
             if c == "us_2026_se_tax":
                 se_abs_errors.append(err)
+            if g:
+                group_errors[g].append(err)
             if err <= tol:
                 by_cat[c]["exact"] += 1
                 by_cat[c]["within_1pct"] += 1
+                if g:
+                    by_group[g]["exact"] += 1
+                    by_group[g]["within_1pct"] += 1
             else:
                 by_cat[c]["wrong"] += 1
+                if g:
+                    by_group[g]["wrong"] += 1
                 if err <= max(tol, abs(exp) * 0.01):
                     by_cat[c]["within_1pct"] += 1
+                    if g:
+                        by_group[g]["within_1pct"] += 1
 
     tot = sum(v["n"] for v in by_cat.values())
     ex = sum(v["exact"] for v in by_cat.values())
@@ -149,10 +179,35 @@ def score(dataset_path: Path, preds_path: Path, quiet: bool = False):
     completed = tot - tr
     abs_errors.sort()
     se_abs_errors.sort()
+
+    def pct_val(arr, q, digits=2):
+        if not arr:
+            return None
+        idx = min(len(arr) - 1, max(0, int(round(q * (len(arr) - 1)))))
+        return round(arr[idx], digits)
+
+    p10_err = pct_val(abs_errors, 0.10, 4) or 0.0
     med_err = round(abs_errors[len(abs_errors) // 2], 4) if abs_errors else 0.0
+    p90_err = pct_val(abs_errors, 0.90, 4) or 0.0
     max_err = round(abs_errors[-1], 4) if abs_errors else 0.0
+    se_p10_err = pct_val(se_abs_errors, 0.10, 2)
     se_med_err = round(se_abs_errors[len(se_abs_errors) // 2], 2) if se_abs_errors else None
+    se_p90_err = pct_val(se_abs_errors, 0.90, 2)
     se_max_err = round(se_abs_errors[-1], 2) if se_abs_errors else None
+
+    group_summary = {}
+    for g, stats in by_group.items():
+        errs = sorted(group_errors.get(g, []))
+        n_g = stats["n"]
+        comp_g = n_g - stats["truncated"]
+        group_summary[g] = {
+            **stats,
+            "evaluated": n_g,
+            "completed": comp_g,
+            "exact_pct": round(stats["exact"] / n_g * 100, 2) if n_g else 0.0,
+            "within_1pct_pct": round(stats["within_1pct"] / n_g * 100, 2) if n_g else 0.0,
+            "median_abs_error": round(errs[len(errs) // 2], 2) if errs else None,
+        }
 
     res = {
         "predictions_file": preds_path.name,
@@ -169,13 +224,20 @@ def score(dataset_path: Path, preds_path: Path, quiet: bool = False):
         "truncated_pct": round(tr / tot * 100, 2) if tot else 0.0,
         "no_final": nf,
         "avg_output_tokens": round(total_tokens / tot, 1) if (is_raw_llm and tot) else None,
+        "avg_candidates_tokens": round(sum(cand_tokens_list) / len(cand_tokens_list), 1) if cand_tokens_list else None,
+        "avg_thoughts_tokens": round(sum(thought_tokens_list) / len(thought_tokens_list), 1) if thought_tokens_list else None,
+        "p10_abs_error": p10_err,
         "median_abs_error": med_err,
+        "p90_abs_error": p90_err,
         "max_abs_error": max_err,
+        "se_p10_abs_error": se_p10_err,
         "se_median_abs_error": se_med_err,
+        "se_p90_abs_error": se_p90_err,
         "se_max_abs_error": se_max_err,
         "extract_sources": extract_sources if is_raw_llm else None,
         "se_raw_citations": raw_citations if is_raw_llm else None,
         "by_category": by_cat,
+        "by_group": group_summary if group_summary else None,
     }
     if not quiet:
         print(json.dumps(res, indent=2))

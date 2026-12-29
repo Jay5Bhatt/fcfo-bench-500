@@ -1,12 +1,15 @@
 {
   "benchmark": "FCFO-Bench-500",
-  "version": "2.0",
+  "version": "3.0",
   "tax_year": 2026,
+  "headline": "Across 9 AI models, average accuracy on 2026 freelance SE tax above the $184,500 cap is 0.3% (vs. 20.3% below the cap).",
+  "subheadline": "100 synthetic Schedule SE questions (40 below the $184,500 cap, 20 within $2,000 of it, 40 above it), temp=0, zero rules given in prompt. Best: Gemini 3.1 Flash-Lite (No Think) (38/100). Worst: Qwen 3 14B (Think Off) (0/100). Adding a standalone MIT Schedule SE calculator lifts Qwen 3 8B (Think Off) from 0/100 to 100/100.",
   "notes": {
-    "v1_disclosure": "v1 capped Qwen2.5-7B at 190 new tokens and DeepSeek-R1-Distill-Qwen-7B at 384 new tokens, cutting off worked solutions before the final answer. v2 gives 2,048 new tokens for standard models and 8,192 for reasoning models at temperature 0, publishes full raw outputs with token counts and cut_off flags, and counts cut-offs separately.",
+    "v1_disclosure": "v1 capped Qwen2.5-7B at 190 new tokens and DeepSeek-R1-Distill-Qwen-7B at 384 new tokens, cutting off worked solutions before the final answer. All current runs give 2,048 to 24,576 new tokens at temperature 0, publish full raw outputs with token counts and cut_off flags, and count cut-offs separately.",
+    "gemini_thinking_note": "Hosted Gemini API runs record candidates_tokens (visible output) and thoughts_tokens (internal thinking) separately, with gemini-2.5-flash tested both with default API config and explicit thinkingBudget=0 (both returned 0 thought tokens at temperature 0).",
     "cutoff_exclusion_rule": "Any model run with >5.0% cut-off answers is marked excluded_over_5pct_cutoff=true and excluded from summary rankings while keeping its raw JSONL published.",
-    "runway_formula_note": "The runway_days category uses a synthetic Tax-Adjusted Net Runway formula ((cash - tax_reserve) / monthly_expenses * 30). It is not FreelanceCFO's production src/lib/runway.ts formula (which does not subtract a tax reserve).",
-    "extraction_rule": "Primary parser extracts strictly the numeric value after FINAL: (post-</think> if present). For math/reasoning models that emitted LaTeX \\boxed{<number>} instead of FINAL: (Qwen2.5-Math-7B and DeepSeek-R1-Distill-Qwen-7B on given-rules), evaluate.py falls back strictly to \\boxed{<number>} and records the exact extraction count in extract_sources."
+    "runway_formula_note": "The runway_days category in Given-90 uses a synthetic Tax-Adjusted Net Runway formula ((cash - tax_reserve) / monthly_expenses * 30). It is not FreelanceCFO's production src/lib/runway.ts formula.",
+    "limits": "Synthetic inputs, one tax (2026 US Schedule SE self-employment tax excluding Form 8959 Additional Medicare), one tax year, single deterministic run (temperature 0), web search off, open-weight models run in 4-bit AWQ/W4A16 quantization (SE-100) and 4-bit NF4 quantization (Given-90 baselines)."
   },
   "freelancecfo_prod": {
     "script": "scripts/eval_fcfo_prod.mjs",
@@ -17,29 +20,1124 @@
       "exact_pct": 100.0,
       "max_abs_error": 0.0
     },
-    "runway_days": {
-      "function": null,
-      "evaluated": 0,
-      "note": "N/A - production src/lib/runway.ts does not subtract a tax reserve."
-    },
-    "non_us_flat_tax": {
-      "function": null,
-      "evaluated": 0,
-      "note": "N/A - omitted from production leaderboard row so FreelanceCFO row reflects self-employment tax only."
-    }
+    "note": "Reference answers checked against production computeSelfEmploymentTax: 200 of 200. Omitted from the comparison chart."
   },
-  "given_rules_90": [
+  "se_freelancer_100": [
     {
-      "key": "gemini_25_flash",
-      "label": "Gemini 2.5 Flash",
-      "model_id": "gemini-2.5-flash",
+      "key": "gemini_31_flash_lite",
+      "label": "Gemini 3.1 Flash-Lite (No Think)",
+      "model_id": "gemini-3.1-flash-lite",
+      "release_date": "2026-05-07",
+      "era": "current",
       "family": "Google (Free API)",
-      "compression": "Hosted API (default thinking)",
+      "compression": "Hosted API (0 thought tok)",
+      "max_new_tokens": 16384,
+      "temperature": 0.0,
+      "raw_file": "results/raw/gemini_31_flash_lite_se100.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "gemini_31_flash_lite_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 100,
+      "exact": 38,
+      "exact_pct_of_evaluated": 38.0,
+      "exact_pct_of_completed": 38.0,
+      "within_1pct": 41,
+      "within_1pct_pct": 41.0,
+      "wrong": 62,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 490.9,
+      "avg_candidates_tokens": 490.9,
+      "avg_thoughts_tokens": 0.0,
+      "p10_abs_error": 0.0,
+      "median_abs_error": 941.19,
+      "p90_abs_error": 1041.6,
+      "max_abs_error": 1041.87,
+      "se_p10_abs_error": 0.0,
+      "se_median_abs_error": 941.19,
+      "se_p90_abs_error": 1041.6,
+      "se_max_abs_error": 1041.87,
+      "extract_sources": {
+        "final": 100,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 0,
+        "cited_176100": 99,
+        "cited_168600": 0,
+        "cited_179300": 0,
+        "mentioned_9235": 100
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 38,
+          "within_1pct": 41,
+          "wrong": 62,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 37,
+          "within_1pct": 39,
+          "wrong": 3,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 92.5,
+          "within_1pct_pct": 97.5,
+          "median_abs_error": 0.02
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 1,
+          "within_1pct": 1,
+          "wrong": 19,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 20,
+          "exact_pct": 5.0,
+          "within_1pct_pct": 5.0,
+          "median_abs_error": 1041.6
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 1,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 2.5,
+          "median_abs_error": 1041.59
+        }
+      }
+    },
+    {
+      "key": "gemini_25_flash_thinking_off",
+      "label": "Gemini 2.5 Flash (Think=0)",
+      "model_id": "gemini-2.5-flash",
+      "release_date": "2025-06-17",
+      "era": "current",
+      "family": "Google (Free API)",
+      "compression": "Hosted API (think=0)",
       "max_new_tokens": 4096,
       "temperature": 0.0,
-      "raw_file": "results/raw/gemini_25_flash.jsonl",
+      "raw_file": "results/raw/gemini_25_flash_thinking_off_se100.jsonl",
       "excluded_over_5pct_cutoff": false,
-      "predictions_file": "gemini_25_flash.jsonl",
+      "predictions_file": "gemini_25_flash_thinking_off_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 100,
+      "exact": 32,
+      "exact_pct_of_evaluated": 32.0,
+      "exact_pct_of_completed": 32.0,
+      "within_1pct": 43,
+      "within_1pct_pct": 43.0,
+      "wrong": 68,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 609.2,
+      "avg_candidates_tokens": 609.2,
+      "avg_thoughts_tokens": 0.0,
+      "p10_abs_error": 0.06,
+      "median_abs_error": 578.49,
+      "p90_abs_error": 1041.6,
+      "max_abs_error": 1041.75,
+      "se_p10_abs_error": 0.06,
+      "se_median_abs_error": 578.49,
+      "se_p90_abs_error": 1041.6,
+      "se_max_abs_error": 1041.75,
+      "extract_sources": {
+        "final": 100,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 2,
+        "cited_176100": 78,
+        "cited_168600": 23,
+        "cited_179300": 25,
+        "mentioned_9235": 100
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 32,
+          "within_1pct": 43,
+          "wrong": 68,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 31,
+          "within_1pct": 39,
+          "wrong": 9,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 77.5,
+          "within_1pct_pct": 97.5,
+          "median_abs_error": 0.15
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 20,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 20,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 899.28
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 1,
+          "within_1pct": 4,
+          "wrong": 39,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 2.5,
+          "within_1pct_pct": 10.0,
+          "median_abs_error": 1041.32
+        }
+      }
+    },
+    {
+      "key": "gemma4_12b",
+      "label": "Gemma 4 12B IT (QAT)",
+      "model_id": "google/gemma-4-12B-it-qat-w4a16-ct",
+      "release_date": "2026-05-23",
+      "era": "current",
+      "family": "Google (Open)",
+      "compression": "4-bit QAT W4A16 (vLLM)",
+      "max_new_tokens": 4096,
+      "temperature": 0.0,
+      "raw_file": "results/raw/gemma4_12b_se100.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "gemma4_12b_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 100,
+      "exact": 7,
+      "exact_pct_of_evaluated": 7.0,
+      "exact_pct_of_completed": 7.0,
+      "within_1pct": 56,
+      "within_1pct_pct": 56.0,
+      "wrong": 93,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 579.5,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 1.62,
+      "median_abs_error": 52.47,
+      "p90_abs_error": 12744.68,
+      "max_abs_error": 26458.59,
+      "se_p10_abs_error": 1.62,
+      "se_median_abs_error": 52.47,
+      "se_p90_abs_error": 12744.68,
+      "se_max_abs_error": 26458.59,
+      "extract_sources": {
+        "final": 100,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 0,
+        "cited_176100": 2,
+        "cited_168600": 84,
+        "cited_179300": 0,
+        "mentioned_9235": 100
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 7,
+          "within_1pct": 56,
+          "wrong": 93,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 5,
+          "within_1pct": 40,
+          "wrong": 35,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 12.5,
+          "within_1pct_pct": 100.0,
+          "median_abs_error": 4.43
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 2,
+          "within_1pct": 16,
+          "wrong": 18,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 20,
+          "exact_pct": 10.0,
+          "within_1pct_pct": 80.0,
+          "median_abs_error": 44.46
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 1993.88
+        }
+      }
+    },
+    {
+      "key": "qwen25_14b",
+      "label": "Qwen 2.5 14B (2024 Base)",
+      "model_id": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+      "release_date": "2024-09-16",
+      "era": "baseline",
+      "family": "Qwen (Open Baseline)",
+      "compression": "4-bit AWQ (vLLM)",
+      "max_new_tokens": 2048,
+      "temperature": 0.0,
+      "raw_file": "results/raw/qwen25_14b_se100.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "qwen25_14b_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 100,
+      "exact": 0,
+      "exact_pct_of_evaluated": 0.0,
+      "exact_pct_of_completed": 0.0,
+      "within_1pct": 8,
+      "within_1pct_pct": 8.0,
+      "wrong": 100,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 463.9,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 429.21,
+      "median_abs_error": 2056.08,
+      "p90_abs_error": 5860.36,
+      "max_abs_error": 14827.36,
+      "se_p10_abs_error": 429.21,
+      "se_median_abs_error": 2056.08,
+      "se_p90_abs_error": 5860.36,
+      "se_max_abs_error": 14827.36,
+      "extract_sources": {
+        "final": 100,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 0,
+        "cited_176100": 0,
+        "cited_168600": 0,
+        "cited_179300": 0,
+        "mentioned_9235": 0
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 0,
+          "within_1pct": 8,
+          "wrong": 100,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 1389.35
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 0,
+          "within_1pct": 4,
+          "wrong": 20,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 20,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 20.0,
+          "median_abs_error": 2361.55
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 4,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 10.0,
+          "median_abs_error": 4413.89
+        }
+      }
+    },
+    {
+      "key": "olmo3_7b",
+      "label": "OLMo 3 7B Instruct",
+      "model_id": "kaitchup/Olmo-3-7B-Instruct-awq-w4a16-asym",
+      "release_date": "2025-11-19",
+      "era": "current",
+      "family": "Ai2 (Open)",
+      "compression": "4-bit W4A16 (vLLM)",
+      "max_new_tokens": 4096,
+      "temperature": 0.0,
+      "raw_file": "results/raw/olmo3_7b_se100.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "olmo3_7b_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 98,
+      "exact": 0,
+      "exact_pct_of_evaluated": 0.0,
+      "exact_pct_of_completed": 0.0,
+      "within_1pct": 4,
+      "within_1pct_pct": 4.0,
+      "wrong": 98,
+      "truncated": 2,
+      "truncated_pct": 2.0,
+      "no_final": 0,
+      "avg_output_tokens": 855.3,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 877.57,
+      "median_abs_error": 5107.19,
+      "p90_abs_error": 15830.68,
+      "max_abs_error": 69165.31,
+      "se_p10_abs_error": 877.57,
+      "se_median_abs_error": 5107.19,
+      "se_p90_abs_error": 15830.68,
+      "se_max_abs_error": 69165.31,
+      "extract_sources": {
+        "final": 98,
+        "boxed": 0,
+        "none": 2
+      },
+      "se_raw_citations": {
+        "cited_184500": 0,
+        "cited_176100": 0,
+        "cited_168600": 0,
+        "cited_179300": 0,
+        "mentioned_9235": 0
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 0,
+          "within_1pct": 4,
+          "wrong": 98,
+          "truncated": 2,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 3721.4
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 0,
+          "within_1pct": 3,
+          "wrong": 20,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 20,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 15.0,
+          "median_abs_error": 8956.76
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 1,
+          "wrong": 38,
+          "truncated": 2,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 38,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 2.5,
+          "median_abs_error": 6164.6
+        }
+      }
+    },
+    {
+      "key": "qwen3_8b_nothink",
+      "label": "Qwen 3 8B (Think Off)",
+      "model_id": "Qwen/Qwen3-8B-AWQ",
+      "release_date": "2025-04-27",
+      "era": "current",
+      "family": "Qwen (Open)",
+      "compression": "4-bit AWQ (think off)",
+      "max_new_tokens": 2048,
+      "temperature": 0.0,
+      "raw_file": "results/raw/qwen3_8b_nothink_se100.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "qwen3_8b_nothink_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 100,
+      "exact": 0,
+      "exact_pct_of_evaluated": 0.0,
+      "exact_pct_of_completed": 0.0,
+      "within_1pct": 4,
+      "within_1pct_pct": 4.0,
+      "wrong": 100,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 429.1,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 646.2,
+      "median_abs_error": 3727.13,
+      "p90_abs_error": 14741.39,
+      "max_abs_error": 17742.34,
+      "se_p10_abs_error": 646.2,
+      "se_median_abs_error": 3727.13,
+      "se_p90_abs_error": 14741.39,
+      "se_max_abs_error": 17742.34,
+      "extract_sources": {
+        "final": 100,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 0,
+        "cited_176100": 0,
+        "cited_168600": 35,
+        "cited_179300": 0,
+        "mentioned_9235": 10
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 0,
+          "within_1pct": 4,
+          "wrong": 100,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 4,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 10.0,
+          "median_abs_error": 1736.17
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 20,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 20,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 14045.04
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 5350.74
+        }
+      }
+    },
+    {
+      "key": "mistral_7b_v03",
+      "label": "Mistral 7B v0.3 (2024 Base)",
+      "model_id": "solidrust/Mistral-7B-Instruct-v0.3-AWQ",
+      "release_date": "2024-05-22",
+      "era": "baseline",
+      "family": "Mistral (Open Baseline)",
+      "compression": "4-bit AWQ (vLLM)",
+      "max_new_tokens": 2048,
+      "temperature": 0.0,
+      "raw_file": "results/raw/mistral_7b_v03_se100.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "mistral_7b_v03_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 100,
+      "exact": 0,
+      "exact_pct_of_evaluated": 0.0,
+      "exact_pct_of_completed": 0.0,
+      "within_1pct": 3,
+      "within_1pct_pct": 3.0,
+      "wrong": 100,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 425.6,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 607.06,
+      "median_abs_error": 4138.48,
+      "p90_abs_error": 20568.61,
+      "max_abs_error": 316844.94,
+      "se_p10_abs_error": 607.06,
+      "se_median_abs_error": 4138.48,
+      "se_p90_abs_error": 20568.61,
+      "se_max_abs_error": 316844.94,
+      "extract_sources": {
+        "final": 100,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 0,
+        "cited_176100": 0,
+        "cited_168600": 0,
+        "cited_179300": 0,
+        "mentioned_9235": 1
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 0,
+          "within_1pct": 3,
+          "wrong": 100,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 3916.8
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 20,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 20,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 7093.71
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 3,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 7.5,
+          "median_abs_error": 4357.6
+        }
+      }
+    },
+    {
+      "key": "qwen25_7b",
+      "label": "Qwen 2.5 7B (2024 Base)",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+      "release_date": "2024-09-16",
+      "era": "baseline",
+      "family": "Qwen (Open Baseline)",
+      "compression": "4-bit AWQ (vLLM)",
+      "max_new_tokens": 2048,
+      "temperature": 0.0,
+      "raw_file": "results/raw/qwen25_7b_se100.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "qwen25_7b_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 100,
+      "exact": 0,
+      "exact_pct_of_evaluated": 0.0,
+      "exact_pct_of_completed": 0.0,
+      "within_1pct": 1,
+      "within_1pct_pct": 1.0,
+      "wrong": 100,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 389.8,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 715.08,
+      "median_abs_error": 3905.31,
+      "p90_abs_error": 5622.0,
+      "max_abs_error": 30513.24,
+      "se_p10_abs_error": 715.08,
+      "se_median_abs_error": 3905.31,
+      "se_p90_abs_error": 5622.0,
+      "se_max_abs_error": 30513.24,
+      "extract_sources": {
+        "final": 100,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 0,
+        "cited_176100": 0,
+        "cited_168600": 0,
+        "cited_179300": 0,
+        "mentioned_9235": 0
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 0,
+          "within_1pct": 1,
+          "wrong": 100,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 1,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 2.5,
+          "median_abs_error": 1273.07
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 20,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 20,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 4252.43
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 4101.73
+        }
+      }
+    },
+    {
+      "key": "qwen3_14b_nothink",
+      "label": "Qwen 3 14B (Think Off)",
+      "model_id": "Qwen/Qwen3-14B-AWQ",
+      "release_date": "2025-04-27",
+      "era": "current",
+      "family": "Qwen (Open)",
+      "compression": "4-bit AWQ (think off)",
+      "max_new_tokens": 2048,
+      "temperature": 0.0,
+      "raw_file": "results/raw/qwen3_14b_nothink_se100.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "qwen3_14b_nothink_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 100,
+      "exact": 0,
+      "exact_pct_of_evaluated": 0.0,
+      "exact_pct_of_completed": 0.0,
+      "within_1pct": 0,
+      "within_1pct_pct": 0.0,
+      "wrong": 100,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 431.0,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 749.85,
+      "median_abs_error": 2285.62,
+      "p90_abs_error": 6942.17,
+      "max_abs_error": 28714.36,
+      "se_p10_abs_error": 749.85,
+      "se_median_abs_error": 2285.62,
+      "se_p90_abs_error": 6942.17,
+      "se_max_abs_error": 28714.36,
+      "extract_sources": {
+        "final": 100,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 0,
+        "cited_176100": 0,
+        "cited_168600": 3,
+        "cited_179300": 0,
+        "mentioned_9235": 2
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 100,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 1347.68
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 20,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 20,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 2566.64
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 40,
+          "truncated": 0,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 40,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 6709.01
+        }
+      }
+    },
+    {
+      "key": "qwen35_9b_nothink",
+      "label": "Qwen 3.5 9B (Think Off)",
+      "model_id": "RedHatAI/Qwen3.5-9B-quantized.w4a16",
+      "release_date": "2026-02-27",
+      "era": "current",
+      "family": "Qwen (Open)",
+      "compression": "4-bit W4A16 (think off)",
+      "max_new_tokens": 2048,
+      "temperature": 0.0,
+      "raw_file": "results/raw/qwen35_9b_nothink_se100.jsonl",
+      "excluded_over_5pct_cutoff": true,
+      "predictions_file": "qwen35_9b_nothink_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 79,
+      "exact": 24,
+      "exact_pct_of_evaluated": 24.0,
+      "exact_pct_of_completed": 30.38,
+      "within_1pct": 38,
+      "within_1pct_pct": 38.0,
+      "wrong": 55,
+      "truncated": 21,
+      "truncated_pct": 21.0,
+      "no_final": 0,
+      "avg_output_tokens": 1321.9,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 0.07,
+      "median_abs_error": 464.65,
+      "p90_abs_error": 1530.36,
+      "max_abs_error": 20680.45,
+      "se_p10_abs_error": 0.07,
+      "se_median_abs_error": 464.65,
+      "se_p90_abs_error": 1530.36,
+      "se_max_abs_error": 20680.45,
+      "extract_sources": {
+        "final": 79,
+        "boxed": 0,
+        "none": 21
+      },
+      "se_raw_citations": {
+        "cited_184500": 1,
+        "cited_176100": 17,
+        "cited_168600": 91,
+        "cited_179300": 0,
+        "mentioned_9235": 86
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 24,
+          "within_1pct": 38,
+          "wrong": 55,
+          "truncated": 21,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 22,
+          "within_1pct": 26,
+          "wrong": 15,
+          "truncated": 3,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 37,
+          "exact_pct": 55.0,
+          "within_1pct_pct": 65.0,
+          "median_abs_error": 0.31
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 1,
+          "within_1pct": 5,
+          "wrong": 16,
+          "truncated": 3,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 17,
+          "exact_pct": 5.0,
+          "within_1pct_pct": 25.0,
+          "median_abs_error": 557.63
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 1,
+          "within_1pct": 7,
+          "wrong": 24,
+          "truncated": 15,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 25,
+          "exact_pct": 2.5,
+          "within_1pct_pct": 17.5,
+          "median_abs_error": 635.18
+        }
+      }
+    },
+    {
+      "key": "qwen3_8b_think",
+      "label": "Qwen 3 8B (Think On)",
+      "model_id": "Qwen/Qwen3-8B-AWQ",
+      "release_date": "2025-04-27",
+      "era": "current",
+      "family": "Qwen (Open)",
+      "compression": "4-bit AWQ (think on)",
+      "max_new_tokens": 8192,
+      "temperature": 0.0,
+      "raw_file": "results/raw/qwen3_8b_think_se100.jsonl",
+      "excluded_over_5pct_cutoff": true,
+      "predictions_file": "qwen3_8b_think_se100.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 100,
+      "completed_not_truncated": 78,
+      "exact": 3,
+      "exact_pct_of_evaluated": 3.0,
+      "exact_pct_of_completed": 3.85,
+      "within_1pct": 4,
+      "within_1pct_pct": 4.0,
+      "wrong": 75,
+      "truncated": 22,
+      "truncated_pct": 22.0,
+      "no_final": 0,
+      "avg_output_tokens": 4303.6,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 646.2,
+      "median_abs_error": 1568.98,
+      "p90_abs_error": 13147.43,
+      "max_abs_error": 31493.13,
+      "se_p10_abs_error": 646.2,
+      "se_median_abs_error": 1568.98,
+      "se_p90_abs_error": 13147.43,
+      "se_max_abs_error": 31493.13,
+      "extract_sources": {
+        "final": 78,
+        "boxed": 0,
+        "none": 22
+      },
+      "se_raw_citations": {
+        "cited_184500": 0,
+        "cited_176100": 0,
+        "cited_168600": 23,
+        "cited_179300": 0,
+        "mentioned_9235": 58
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 100,
+          "exact": 3,
+          "within_1pct": 4,
+          "wrong": 75,
+          "truncated": 22,
+          "no_final": 0
+        }
+      },
+      "by_group": {
+        "below_cap": {
+          "n": 40,
+          "exact": 1,
+          "within_1pct": 1,
+          "wrong": 34,
+          "truncated": 5,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 35,
+          "exact_pct": 2.5,
+          "within_1pct_pct": 2.5,
+          "median_abs_error": 1274.68
+        },
+        "near_cap": {
+          "n": 20,
+          "exact": 2,
+          "within_1pct": 3,
+          "wrong": 12,
+          "truncated": 6,
+          "no_final": 0,
+          "evaluated": 20,
+          "completed": 14,
+          "exact_pct": 10.0,
+          "within_1pct_pct": 15.0,
+          "median_abs_error": 2378.7
+        },
+        "above_cap": {
+          "n": 40,
+          "exact": 0,
+          "within_1pct": 0,
+          "wrong": 29,
+          "truncated": 11,
+          "no_final": 0,
+          "evaluated": 40,
+          "completed": 29,
+          "exact_pct": 0.0,
+          "within_1pct_pct": 0.0,
+          "median_abs_error": 2076.39
+        }
+      }
+    }
+  ],
+  "given_rules_90": [
+    {
+      "key": "gemini_25_flash_thinking_off",
+      "label": "Gemini 2.5 Flash (Think=0)",
+      "model_id": "gemini-2.5-flash",
+      "release_date": "2025-06-17",
+      "era": "current",
+      "family": "Google (Free API)",
+      "compression": "Hosted API (think=0)",
+      "max_new_tokens": 4096,
+      "temperature": 0.0,
+      "raw_file": "results/raw/gemini_25_flash_thinking_off_given90.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "gemini_25_flash_thinking_off_given90.jsonl",
       "mode": "raw_llm_final_or_boxed",
       "evaluated": 90,
       "completed_not_truncated": 90,
@@ -53,9 +1151,91 @@
       "truncated_pct": 0.0,
       "no_final": 0,
       "avg_output_tokens": 297.8,
+      "avg_candidates_tokens": 297.8,
+      "avg_thoughts_tokens": 0.0,
+      "p10_abs_error": 0.0,
       "median_abs_error": 0.0,
+      "p90_abs_error": 0.15,
+      "max_abs_error": 15.29,
+      "se_p10_abs_error": 0.0,
+      "se_median_abs_error": 0.08,
+      "se_p90_abs_error": 0.92,
+      "se_max_abs_error": 15.29,
+      "extract_sources": {
+        "final": 90,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 30,
+        "cited_176100": 0,
+        "cited_168600": 0,
+        "cited_179300": 0,
+        "mentioned_9235": 30
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 30,
+          "exact": 28,
+          "within_1pct": 30,
+          "wrong": 2,
+          "truncated": 0,
+          "no_final": 0
+        },
+        "runway_days": {
+          "n": 30,
+          "exact": 30,
+          "within_1pct": 30,
+          "wrong": 0,
+          "truncated": 0,
+          "no_final": 0
+        },
+        "non_us_flat_tax": {
+          "n": 30,
+          "exact": 30,
+          "within_1pct": 30,
+          "wrong": 0,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": null
+    },
+    {
+      "key": "gemini_31_flash_lite",
+      "label": "Gemini 3.1 Flash-Lite (No Think)",
+      "model_id": "gemini-3.1-flash-lite",
+      "release_date": "2026-05-07",
+      "era": "current",
+      "family": "Google (Free API)",
+      "compression": "Hosted API (0 thought tok)",
+      "max_new_tokens": 16384,
+      "temperature": 0.0,
+      "raw_file": "results/raw/gemini_31_flash_lite_given90.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "gemini_31_flash_lite_given90.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 90,
+      "completed_not_truncated": 90,
+      "exact": 88,
+      "exact_pct_of_evaluated": 97.78,
+      "exact_pct_of_completed": 97.78,
+      "within_1pct": 90,
+      "within_1pct_pct": 100.0,
+      "wrong": 2,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 247.1,
+      "avg_candidates_tokens": 247.1,
+      "avg_thoughts_tokens": 0.0,
+      "p10_abs_error": 0.0,
+      "median_abs_error": 0.0,
+      "p90_abs_error": 0.15,
       "max_abs_error": 1.53,
-      "se_median_abs_error": 0.07,
+      "se_p10_abs_error": 0.0,
+      "se_median_abs_error": 0.06,
+      "se_p90_abs_error": 0.56,
       "se_max_abs_error": 1.53,
       "extract_sources": {
         "final": 90,
@@ -94,14 +1274,93 @@
           "truncated": 0,
           "no_final": 0
         }
-      }
+      },
+      "by_group": null
     },
     {
-      "key": "qwen25_14b_cot_2048",
-      "label": "Qwen 2.5 14B Instruct",
-      "model_id": "Qwen/Qwen2.5-14B-Instruct",
-      "family": "Qwen (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
+      "key": "gemini_25_flash_default_thinking",
+      "label": "Gemini 2.5 Flash (Default API)",
+      "model_id": "gemini-2.5-flash",
+      "release_date": "2025-06-17",
+      "era": "current",
+      "family": "Google (Free API)",
+      "compression": "Hosted API (0 thought tok)",
+      "max_new_tokens": 24576,
+      "temperature": 0.0,
+      "raw_file": "results/raw/gemini_25_flash_default_thinking_given90.jsonl",
+      "excluded_over_5pct_cutoff": false,
+      "predictions_file": "gemini_25_flash_default_thinking_given90.jsonl",
+      "mode": "raw_llm_final_or_boxed",
+      "evaluated": 90,
+      "completed_not_truncated": 90,
+      "exact": 86,
+      "exact_pct_of_evaluated": 95.56,
+      "exact_pct_of_completed": 95.56,
+      "within_1pct": 90,
+      "within_1pct_pct": 100.0,
+      "wrong": 4,
+      "truncated": 0,
+      "truncated_pct": 0.0,
+      "no_final": 0,
+      "avg_output_tokens": 297.6,
+      "avg_candidates_tokens": 297.6,
+      "avg_thoughts_tokens": 0.0,
+      "p10_abs_error": 0.0,
+      "median_abs_error": 0.0,
+      "p90_abs_error": 0.16,
+      "max_abs_error": 15.29,
+      "se_p10_abs_error": 0.0,
+      "se_median_abs_error": 0.08,
+      "se_p90_abs_error": 1.53,
+      "se_max_abs_error": 15.29,
+      "extract_sources": {
+        "final": 90,
+        "boxed": 0,
+        "none": 0
+      },
+      "se_raw_citations": {
+        "cited_184500": 30,
+        "cited_176100": 0,
+        "cited_168600": 0,
+        "cited_179300": 0,
+        "mentioned_9235": 30
+      },
+      "by_category": {
+        "us_2026_se_tax": {
+          "n": 30,
+          "exact": 26,
+          "within_1pct": 30,
+          "wrong": 4,
+          "truncated": 0,
+          "no_final": 0
+        },
+        "runway_days": {
+          "n": 30,
+          "exact": 30,
+          "within_1pct": 30,
+          "wrong": 0,
+          "truncated": 0,
+          "no_final": 0
+        },
+        "non_us_flat_tax": {
+          "n": 30,
+          "exact": 30,
+          "within_1pct": 30,
+          "wrong": 0,
+          "truncated": 0,
+          "no_final": 0
+        }
+      },
+      "by_group": null
+    },
+    {
+      "key": "qwen25_14b",
+      "label": "Qwen 2.5 14B (2024 Base)",
+      "model_id": "Qwen/Qwen2.5-14B-Instruct-AWQ",
+      "release_date": "2024-09-16",
+      "era": "baseline",
+      "family": "Qwen (Open Baseline)",
+      "compression": "4-bit AWQ (vLLM)",
       "max_new_tokens": 2048,
       "temperature": 0.0,
       "raw_file": "results/raw/qwen25_14b_cot_2048.jsonl",
@@ -120,9 +1379,15 @@
       "truncated_pct": 0.0,
       "no_final": 0,
       "avg_output_tokens": 292.4,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 0.0,
       "median_abs_error": 0.0,
+      "p90_abs_error": 24.46,
       "max_abs_error": 140.0,
+      "se_p10_abs_error": 4.54,
       "se_median_abs_error": 16.36,
+      "se_p90_abs_error": 57.3,
       "se_max_abs_error": 140.0,
       "extract_sources": {
         "final": 90,
@@ -161,81 +1426,17 @@
           "truncated": 0,
           "no_final": 0
         }
-      }
+      },
+      "by_group": null
     },
     {
-      "key": "qwen25_math_7b_cot_2048",
-      "label": "Qwen 2.5 Math 7B*",
-      "model_id": "Qwen/Qwen2.5-Math-7B-Instruct",
-      "family": "Qwen Math (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
-      "max_new_tokens": 2048,
-      "temperature": 0.0,
-      "raw_file": "results/raw/qwen25_math_7b_cot_2048.jsonl",
-      "excluded_over_5pct_cutoff": false,
-      "predictions_file": "qwen25_math_7b_cot_2048.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 90,
-      "completed_not_truncated": 90,
-      "exact": 52,
-      "exact_pct_of_evaluated": 57.78,
-      "exact_pct_of_completed": 57.78,
-      "within_1pct": 75,
-      "within_1pct_pct": 83.33,
-      "wrong": 38,
-      "truncated": 0,
-      "truncated_pct": 0.0,
-      "no_final": 0,
-      "avg_output_tokens": 357.4,
-      "median_abs_error": 0.2,
-      "max_abs_error": 161460.22,
-      "se_median_abs_error": 177.46,
-      "se_max_abs_error": 161460.22,
-      "extract_sources": {
-        "final": 0,
-        "boxed": 90,
-        "none": 0
-      },
-      "se_raw_citations": {
-        "cited_184500": 28,
-        "cited_176100": 0,
-        "cited_168600": 0,
-        "cited_179300": 0,
-        "mentioned_9235": 30
-      },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 0,
-          "within_1pct": 16,
-          "wrong": 30,
-          "truncated": 0,
-          "no_final": 0
-        },
-        "runway_days": {
-          "n": 30,
-          "exact": 23,
-          "within_1pct": 29,
-          "wrong": 7,
-          "truncated": 0,
-          "no_final": 0
-        },
-        "non_us_flat_tax": {
-          "n": 30,
-          "exact": 29,
-          "within_1pct": 30,
-          "wrong": 1,
-          "truncated": 0,
-          "no_final": 0
-        }
-      }
-    },
-    {
-      "key": "qwen25_7b_cot_2048",
-      "label": "Qwen 2.5 7B Instruct",
-      "model_id": "Qwen/Qwen2.5-7B-Instruct",
-      "family": "Qwen (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
+      "key": "qwen25_7b",
+      "label": "Qwen 2.5 7B (2024 Base)",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+      "release_date": "2024-09-16",
+      "era": "baseline",
+      "family": "Qwen (Open Baseline)",
+      "compression": "4-bit AWQ (vLLM)",
       "max_new_tokens": 2048,
       "temperature": 0.0,
       "raw_file": "results/raw/qwen25_7b_cot_2048.jsonl",
@@ -254,9 +1455,15 @@
       "truncated_pct": 0.0,
       "no_final": 0,
       "avg_output_tokens": 263.8,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 0.0,
       "median_abs_error": 0.1,
+      "p90_abs_error": 355.07,
       "max_abs_error": 18090.99,
+      "se_p10_abs_error": 125.56,
       "se_median_abs_error": 291.39,
+      "se_p90_abs_error": 1301.69,
       "se_max_abs_error": 18090.99,
       "extract_sources": {
         "final": 90,
@@ -295,148 +1502,17 @@
           "truncated": 0,
           "no_final": 0
         }
-      }
+      },
+      "by_group": null
     },
     {
-      "key": "deepseek_r1_7b_8192",
-      "label": "DeepSeek-R1-Distill 7B*",
-      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
-      "family": "DeepSeek-R1 (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
-      "max_new_tokens": 8192,
-      "temperature": 0.0,
-      "raw_file": "results/raw/deepseek_r1_7b_8192.jsonl",
-      "excluded_over_5pct_cutoff": false,
-      "predictions_file": "deepseek_r1_7b_8192.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 90,
-      "completed_not_truncated": 90,
-      "exact": 49,
-      "exact_pct_of_evaluated": 54.44,
-      "exact_pct_of_completed": 54.44,
-      "within_1pct": 53,
-      "within_1pct_pct": 58.89,
-      "wrong": 41,
-      "truncated": 0,
-      "truncated_pct": 0.0,
-      "no_final": 0,
-      "avg_output_tokens": 370.9,
-      "median_abs_error": 0.3,
-      "max_abs_error": 24949.31,
-      "se_median_abs_error": 5545.63,
-      "se_max_abs_error": 24949.31,
-      "extract_sources": {
-        "final": 0,
-        "boxed": 90,
-        "none": 0
-      },
-      "se_raw_citations": {
-        "cited_184500": 29,
-        "cited_176100": 0,
-        "cited_168600": 0,
-        "cited_179300": 0,
-        "mentioned_9235": 2
-      },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 0,
-          "within_1pct": 0,
-          "wrong": 30,
-          "truncated": 0,
-          "no_final": 0
-        },
-        "runway_days": {
-          "n": 30,
-          "exact": 21,
-          "within_1pct": 23,
-          "wrong": 9,
-          "truncated": 0,
-          "no_final": 0
-        },
-        "non_us_flat_tax": {
-          "n": 30,
-          "exact": 28,
-          "within_1pct": 30,
-          "wrong": 2,
-          "truncated": 0,
-          "no_final": 0
-        }
-      }
-    },
-    {
-      "key": "phi4_mini_cot_2048",
-      "label": "Phi-4-mini Instruct",
-      "model_id": "microsoft/Phi-4-mini-instruct",
-      "family": "Microsoft (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
-      "max_new_tokens": 2048,
-      "temperature": 0.0,
-      "raw_file": "results/raw/phi4_mini_cot_2048.jsonl",
-      "excluded_over_5pct_cutoff": false,
-      "predictions_file": "phi4_mini_cot_2048.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 90,
-      "completed_not_truncated": 90,
-      "exact": 33,
-      "exact_pct_of_evaluated": 36.67,
-      "exact_pct_of_completed": 36.67,
-      "within_1pct": 54,
-      "within_1pct_pct": 60.0,
-      "wrong": 57,
-      "truncated": 0,
-      "truncated_pct": 0.0,
-      "no_final": 0,
-      "avg_output_tokens": 191.3,
-      "median_abs_error": 1.4,
-      "max_abs_error": 1935257.1,
-      "se_median_abs_error": 1431.44,
-      "se_max_abs_error": 3147.2,
-      "extract_sources": {
-        "final": 90,
-        "boxed": 0,
-        "none": 0
-      },
-      "se_raw_citations": {
-        "cited_184500": 30,
-        "cited_176100": 0,
-        "cited_168600": 0,
-        "cited_179300": 0,
-        "mentioned_9235": 0
-      },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 0,
-          "within_1pct": 0,
-          "wrong": 30,
-          "truncated": 0,
-          "no_final": 0
-        },
-        "runway_days": {
-          "n": 30,
-          "exact": 12,
-          "within_1pct": 27,
-          "wrong": 18,
-          "truncated": 0,
-          "no_final": 0
-        },
-        "non_us_flat_tax": {
-          "n": 30,
-          "exact": 21,
-          "within_1pct": 27,
-          "wrong": 9,
-          "truncated": 0,
-          "no_final": 0
-        }
-      }
-    },
-    {
-      "key": "mistral_7b_v03_cot_2048",
-      "label": "Mistral 7B v0.3",
-      "model_id": "mistralai/Mistral-7B-Instruct-v0.3",
-      "family": "Mistral (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
+      "key": "mistral_7b_v03",
+      "label": "Mistral 7B v0.3 (2024 Base)",
+      "model_id": "solidrust/Mistral-7B-Instruct-v0.3-AWQ",
+      "release_date": "2024-05-22",
+      "era": "baseline",
+      "family": "Mistral (Open Baseline)",
+      "compression": "4-bit AWQ (vLLM)",
       "max_new_tokens": 2048,
       "temperature": 0.0,
       "raw_file": "results/raw/mistral_7b_v03_cot_2048.jsonl",
@@ -455,9 +1531,15 @@
       "truncated_pct": 0.0,
       "no_final": 0,
       "avg_output_tokens": 263.4,
+      "avg_candidates_tokens": null,
+      "avg_thoughts_tokens": null,
+      "p10_abs_error": 0.0,
       "median_abs_error": 31.06,
+      "p90_abs_error": 2111.12,
       "max_abs_error": 156519.18,
+      "se_p10_abs_error": 103.15,
       "se_median_abs_error": 367.13,
+      "se_p90_abs_error": 19245.9,
       "se_max_abs_error": 156519.18,
       "extract_sources": {
         "final": 90,
@@ -496,366 +1578,111 @@
           "truncated": 0,
           "no_final": 0
         }
-      }
+      },
+      "by_group": null
     }
   ],
-  "freelancer_asked_se30": [
+  "fix_tested": [
     {
-      "key": "gemini_25_flash",
-      "label": "Gemini 2.5 Flash",
-      "model_id": "gemini-2.5-flash",
-      "family": "Google (Free API)",
-      "compression": "Hosted API (default thinking)",
-      "max_new_tokens": 4096,
-      "temperature": 0.0,
-      "raw_file": "results/raw/gemini_25_flash_knowledge_se30.jsonl",
-      "excluded_over_5pct_cutoff": false,
-      "predictions_file": "gemini_25_flash_knowledge_se30.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 30,
-      "completed_not_truncated": 30,
-      "exact": 23,
-      "exact_pct_of_evaluated": 76.67,
-      "exact_pct_of_completed": 76.67,
-      "within_1pct": 27,
-      "within_1pct_pct": 90.0,
-      "wrong": 7,
-      "truncated": 0,
-      "truncated_pct": 0.0,
-      "no_final": 0,
-      "avg_output_tokens": 573.8,
-      "median_abs_error": 0.15,
-      "max_abs_error": 1041.72,
-      "se_median_abs_error": 0.15,
-      "se_max_abs_error": 1041.72,
-      "extract_sources": {
-        "final": 30,
-        "boxed": 0,
-        "none": 0
+      "key": "qwen35_9b_nothink",
+      "label": "Qwen 3.5 9B (Think Off)",
+      "model_id": "RedHatAI/Qwen3.5-9B-quantized.w4a16",
+      "alone": {
+        "exact": 24,
+        "evaluated": 100,
+        "exact_pct": 24.0,
+        "truncated": 21
       },
-      "se_raw_citations": {
-        "cited_184500": 1,
-        "cited_176100": 26,
-        "cited_168600": 6,
-        "cited_179300": 4,
-        "mentioned_9235": 30
+      "with_rules": {
+        "exact": 77,
+        "evaluated": 100,
+        "exact_pct": 77.0,
+        "truncated": 2,
+        "raw_file": "results/raw/qwen35_9b_nothink_fix_rules100.jsonl"
       },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 23,
-          "within_1pct": 27,
-          "wrong": 7,
-          "truncated": 0,
-          "no_final": 0
-        }
-      }
+      "with_tool": {
+        "exact": 100,
+        "evaluated": 100,
+        "total": 100,
+        "exact_pct": 100.0,
+        "truncated": 0,
+        "raw_file": "results/raw/qwen35_9b_nothink_fix_tool100.jsonl"
+      },
+      "tool_called_count": 100
     },
     {
-      "key": "qwen25_14b_cot_2048",
-      "label": "Qwen 2.5 14B Instruct",
-      "model_id": "Qwen/Qwen2.5-14B-Instruct",
-      "family": "Qwen (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
-      "max_new_tokens": 2048,
-      "temperature": 0.0,
-      "raw_file": "results/raw/qwen25_14b_cot_2048_knowledge_se30.jsonl",
-      "excluded_over_5pct_cutoff": false,
-      "predictions_file": "qwen25_14b_cot_2048_knowledge_se30.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 30,
-      "completed_not_truncated": 30,
-      "exact": 0,
-      "exact_pct_of_evaluated": 0.0,
-      "exact_pct_of_completed": 0.0,
-      "within_1pct": 0,
-      "within_1pct_pct": 0.0,
-      "wrong": 30,
-      "truncated": 0,
-      "truncated_pct": 0.0,
-      "no_final": 0,
-      "avg_output_tokens": 282.2,
-      "median_abs_error": 1575.29,
-      "max_abs_error": 4344.26,
-      "se_median_abs_error": 1575.29,
-      "se_max_abs_error": 4344.26,
-      "extract_sources": {
-        "final": 30,
-        "boxed": 0,
-        "none": 0
+      "key": "qwen3_8b_nothink",
+      "label": "Qwen 3 8B (Think Off)",
+      "model_id": "Qwen/Qwen3-8B-AWQ",
+      "alone": {
+        "exact": 0,
+        "evaluated": 100,
+        "exact_pct": 0.0,
+        "truncated": 0
       },
-      "se_raw_citations": {
-        "cited_184500": 0,
-        "cited_176100": 0,
-        "cited_168600": 0,
-        "cited_179300": 0,
-        "mentioned_9235": 0
+      "with_rules": {
+        "exact": 9,
+        "evaluated": 100,
+        "exact_pct": 9.0,
+        "truncated": 0,
+        "raw_file": "results/raw/qwen3_8b_nothink_fix_rules100.jsonl"
       },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 0,
-          "within_1pct": 0,
-          "wrong": 30,
-          "truncated": 0,
-          "no_final": 0
-        }
-      }
+      "with_tool": {
+        "exact": 100,
+        "evaluated": 100,
+        "total": 100,
+        "exact_pct": 100.0,
+        "truncated": 0,
+        "raw_file": "results/raw/qwen3_8b_nothink_fix_tool100.jsonl"
+      },
+      "tool_called_count": 100
     },
     {
-      "key": "qwen25_7b_cot_2048",
-      "label": "Qwen 2.5 7B Instruct",
-      "model_id": "Qwen/Qwen2.5-7B-Instruct",
-      "family": "Qwen (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
-      "max_new_tokens": 2048,
-      "temperature": 0.0,
-      "raw_file": "results/raw/qwen25_7b_cot_2048_knowledge_se30.jsonl",
-      "excluded_over_5pct_cutoff": false,
-      "predictions_file": "qwen25_7b_cot_2048_knowledge_se30.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 30,
-      "completed_not_truncated": 30,
-      "exact": 0,
-      "exact_pct_of_evaluated": 0.0,
-      "exact_pct_of_completed": 0.0,
-      "within_1pct": 1,
-      "within_1pct_pct": 3.33,
-      "wrong": 30,
-      "truncated": 0,
-      "truncated_pct": 0.0,
-      "no_final": 0,
-      "avg_output_tokens": 391.8,
-      "median_abs_error": 1373.51,
-      "max_abs_error": 4338.93,
-      "se_median_abs_error": 1373.51,
-      "se_max_abs_error": 4338.93,
-      "extract_sources": {
-        "final": 30,
-        "boxed": 0,
-        "none": 0
+      "key": "qwen25_7b",
+      "label": "Qwen 2.5 7B (2024 Base)",
+      "model_id": "Qwen/Qwen2.5-7B-Instruct-AWQ",
+      "alone": {
+        "exact": 0,
+        "evaluated": 100,
+        "exact_pct": 0.0,
+        "truncated": 0
       },
-      "se_raw_citations": {
-        "cited_184500": 0,
-        "cited_176100": 0,
-        "cited_168600": 0,
-        "cited_179300": 0,
-        "mentioned_9235": 0
+      "with_rules": {
+        "exact": 3,
+        "evaluated": 100,
+        "exact_pct": 3.0,
+        "truncated": 0,
+        "raw_file": "results/raw/qwen25_7b_fix_rules100.jsonl"
       },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 0,
-          "within_1pct": 1,
-          "wrong": 30,
-          "truncated": 0,
-          "no_final": 0
-        }
-      }
+      "with_tool": {
+        "exact": 100,
+        "evaluated": 100,
+        "total": 100,
+        "exact_pct": 100.0,
+        "truncated": 0,
+        "raw_file": "results/raw/qwen25_7b_fix_tool100.jsonl"
+      },
+      "tool_called_count": 100
+    }
+  ],
+  "social_cards": [
+    {
+      "file": "charts/social_card_1.png",
+      "model": "gemini_31_flash_lite",
+      "case_id": "SE100-ABV-06",
+      "dollar_gap": -1041.59
     },
     {
-      "key": "qwen25_math_7b_cot_2048",
-      "label": "Qwen 2.5 Math 7B*",
-      "model_id": "Qwen/Qwen2.5-Math-7B-Instruct",
-      "family": "Qwen Math (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
-      "max_new_tokens": 2048,
-      "temperature": 0.0,
-      "raw_file": "results/raw/qwen25_math_7b_cot_2048_knowledge_se30.jsonl",
-      "excluded_over_5pct_cutoff": false,
-      "predictions_file": "qwen25_math_7b_cot_2048_knowledge_se30.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 30,
-      "completed_not_truncated": 30,
-      "exact": 0,
-      "exact_pct_of_evaluated": 0.0,
-      "exact_pct_of_completed": 0.0,
-      "within_1pct": 0,
-      "within_1pct_pct": 0.0,
-      "wrong": 30,
-      "truncated": 0,
-      "truncated_pct": 0.0,
-      "no_final": 0,
-      "avg_output_tokens": 401.0,
-      "median_abs_error": 9043.42,
-      "max_abs_error": 15334.51,
-      "se_median_abs_error": 9043.42,
-      "se_max_abs_error": 15334.51,
-      "extract_sources": {
-        "final": 0,
-        "boxed": 30,
-        "none": 0
-      },
-      "se_raw_citations": {
-        "cited_184500": 0,
-        "cited_176100": 0,
-        "cited_168600": 0,
-        "cited_179300": 0,
-        "mentioned_9235": 0
-      },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 0,
-          "within_1pct": 0,
-          "wrong": 30,
-          "truncated": 0,
-          "no_final": 0
-        }
-      }
+      "file": "charts/social_card_2.png",
+      "model": "gemini_25_flash_thinking_off",
+      "case_id": "SE100-ABV-02",
+      "dollar_gap": -1041.32
     },
     {
-      "key": "deepseek_r1_7b_8192",
-      "label": "DeepSeek-R1-Distill 7B*",
-      "model_id": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B",
-      "family": "DeepSeek-R1 (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
-      "max_new_tokens": 8192,
-      "temperature": 0.0,
-      "raw_file": "results/raw/deepseek_r1_7b_8192_knowledge_se30.jsonl",
-      "excluded_over_5pct_cutoff": true,
-      "predictions_file": "deepseek_r1_7b_8192_knowledge_se30.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 30,
-      "completed_not_truncated": 28,
-      "exact": 0,
-      "exact_pct_of_evaluated": 0.0,
-      "exact_pct_of_completed": 0.0,
-      "within_1pct": 0,
-      "within_1pct_pct": 0.0,
-      "wrong": 27,
-      "truncated": 2,
-      "truncated_pct": 6.67,
-      "no_final": 1,
-      "avg_output_tokens": 1848.1,
-      "median_abs_error": 1424.96,
-      "max_abs_error": 17750.54,
-      "se_median_abs_error": 1424.96,
-      "se_max_abs_error": 17750.54,
-      "extract_sources": {
-        "final": 27,
-        "boxed": 0,
-        "none": 3
-      },
-      "se_raw_citations": {
-        "cited_184500": 0,
-        "cited_176100": 0,
-        "cited_168600": 0,
-        "cited_179300": 0,
-        "mentioned_9235": 0
-      },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 0,
-          "within_1pct": 0,
-          "wrong": 27,
-          "truncated": 2,
-          "no_final": 1
-        }
-      }
-    },
-    {
-      "key": "phi4_mini_cot_2048",
-      "label": "Phi-4-mini Instruct",
-      "model_id": "microsoft/Phi-4-mini-instruct",
-      "family": "Microsoft (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
-      "max_new_tokens": 2048,
-      "temperature": 0.0,
-      "raw_file": "results/raw/phi4_mini_cot_2048_knowledge_se30.jsonl",
-      "excluded_over_5pct_cutoff": false,
-      "predictions_file": "phi4_mini_cot_2048_knowledge_se30.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 30,
-      "completed_not_truncated": 30,
-      "exact": 0,
-      "exact_pct_of_evaluated": 0.0,
-      "exact_pct_of_completed": 0.0,
-      "within_1pct": 6,
-      "within_1pct_pct": 20.0,
-      "wrong": 30,
-      "truncated": 0,
-      "truncated_pct": 0.0,
-      "no_final": 0,
-      "avg_output_tokens": 313.5,
-      "median_abs_error": 1393.99,
-      "max_abs_error": 4999.62,
-      "se_median_abs_error": 1393.99,
-      "se_max_abs_error": 4999.62,
-      "extract_sources": {
-        "final": 30,
-        "boxed": 0,
-        "none": 0
-      },
-      "se_raw_citations": {
-        "cited_184500": 0,
-        "cited_176100": 0,
-        "cited_168600": 0,
-        "cited_179300": 0,
-        "mentioned_9235": 8
-      },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 0,
-          "within_1pct": 6,
-          "wrong": 30,
-          "truncated": 0,
-          "no_final": 0
-        }
-      }
-    },
-    {
-      "key": "mistral_7b_v03_cot_2048",
-      "label": "Mistral 7B v0.3",
-      "model_id": "mistralai/Mistral-7B-Instruct-v0.3",
-      "family": "Mistral (Open)",
-      "compression": "4-bit NF4 (bitsandbytes)",
-      "max_new_tokens": 2048,
-      "temperature": 0.0,
-      "raw_file": "results/raw/mistral_7b_v03_cot_2048_knowledge_se30.jsonl",
-      "excluded_over_5pct_cutoff": false,
-      "predictions_file": "mistral_7b_v03_cot_2048_knowledge_se30.jsonl",
-      "mode": "raw_llm_final_or_boxed",
-      "evaluated": 30,
-      "completed_not_truncated": 30,
-      "exact": 0,
-      "exact_pct_of_evaluated": 0.0,
-      "exact_pct_of_completed": 0.0,
-      "within_1pct": 3,
-      "within_1pct_pct": 10.0,
-      "wrong": 30,
-      "truncated": 0,
-      "truncated_pct": 0.0,
-      "no_final": 0,
-      "avg_output_tokens": 451.9,
-      "median_abs_error": 1011.96,
-      "max_abs_error": 22642.66,
-      "se_median_abs_error": 1011.96,
-      "se_max_abs_error": 22642.66,
-      "extract_sources": {
-        "final": 30,
-        "boxed": 0,
-        "none": 0
-      },
-      "se_raw_citations": {
-        "cited_184500": 0,
-        "cited_176100": 0,
-        "cited_168600": 0,
-        "cited_179300": 0,
-        "mentioned_9235": 21
-      },
-      "by_category": {
-        "us_2026_se_tax": {
-          "n": 30,
-          "exact": 0,
-          "within_1pct": 3,
-          "wrong": 30,
-          "truncated": 0,
-          "no_final": 0
-        }
-      }
+      "file": "charts/social_card_3.png",
+      "model": "gemma4_12b",
+      "case_id": "SE100-ABV-38",
+      "dollar_gap": -1993.88
     }
   ]
 }

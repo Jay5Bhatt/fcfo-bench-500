@@ -1,0 +1,979 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026 Freelance Self-Employment Tax Benchmark (FCFO-Bench-500)</title>
+  <meta name="description" content="Interactive 2026 IRS Schedule SE calculator and open benchmark showing what current AI models answer on 100 freelancer self-employment tax questions.">
+  <meta property="og:title" content="2026 Freelance Self-Employment Tax Benchmark">
+  <meta property="og:description" content="Type any yearly profit to check exact 2026 Schedule SE math and inspect what current LLMs answered on the closest benchmark case.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://jay5bhatt.github.io/fcfo-bench-500/og-preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://jay5bhatt.github.io/fcfo-bench-500/og-preview.png">
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --surface: #ffffff;
+      --surface-alt: #f3f4f6;
+      --border: #e2e5ea;
+      --ink: #111827;
+      --muted: #4b5563;
+      --subtle: #6b7280;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --good: #15803d;
+      --good-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --bad: #b91c1c;
+      --bad-bg: #fee2e2;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
+    }
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3.4vw, 32px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    .lede {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 78ch;
+    }
+    .nav-links {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+    }
+    .nav-links a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-links a:hover { text-decoration: underline; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .card-sub {
+      margin: 0 0 16px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .calc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-end;
+      margin-bottom: 16px;
+    }
+    .field {
+      flex: 1 1 220px;
+      min-width: 200px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrap span.prefix {
+      position: absolute;
+      left: 12px;
+      font-family: var(--mono);
+      font-size: 16px;
+      color: var(--subtle);
+      pointer-events: none;
+    }
+    .input-wrap input {
+      width: 100%;
+      padding: 10px 12px 10px 26px;
+      font-family: var(--mono);
+      font-size: 17px;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .input-wrap input:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn:hover { background: #e5e7eb; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #115e59; }
+    .btn-sm {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+    }
+    .steps-box {
+      background: var(--surface-alt);
+      border-radius: 8px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+    }
+    .step-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+      border-bottom: 1px dashed #d1d5db;
+      font-size: 13.5px;
+    }
+    .step-row:last-child { border-bottom: none; }
+    .step-row.total {
+      font-weight: 700;
+      font-size: 15px;
+      padding-top: 10px;
+      border-top: 2px solid #cbd5e1;
+      border-bottom: none;
+      margin-top: 4px;
+    }
+    .num {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .sources {
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .sources a { color: var(--accent); }
+    .badge {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .b-good { background: var(--good-bg); color: var(--good); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-bad { background: var(--bad-bg); color: var(--bad); }
+    .b-muted { background: var(--surface-alt); color: var(--muted); }
+    .share-card {
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid var(--accent);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: #fcfdfd;
+    }
+    .share-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .share-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 12px 0;
+    }
+    .metric {
+      background: var(--surface-alt);
+      border-radius: 7px;
+      padding: 9px 10px;
+    }
+    .metric .m-lbl {
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--subtle);
+      font-weight: 600;
+    }
+    .metric .m-val {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+    td.num, th.num { text-align: right; }
+    tr.highlight { background: #f0fdfa; }
+    .submeta {
+      display: block;
+      font-size: 11.5px;
+      color: var(--subtle);
+      font-family: var(--mono);
+    }
+    .bar-cell {
+      min-width: 90px;
+    }
+    .bar-track {
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    dialog {
+      max-width: 780px;
+      width: calc(100% - 24px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    }
+    dialog::backdrop { background: rgba(17, 24, 39, 0.55); }
+    .dlg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+    .dlg-body {
+      padding: 16px 18px;
+      max-height: 74vh;
+      overflow-y: auto;
+    }
+    pre.raw {
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: #111827;
+      color: #f3f4f6;
+      padding: 14px;
+      border-radius: 8px;
+      margin: 10px 0 0;
+      line-height: 1.45;
+    }
+    .cmd-box {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: #111827;
+      color: #e5e7eb;
+      padding: 12px 14px;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--subtle);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    footer a { color: var(--muted); }
+    @media (max-width: 640px) {
+      .share-metrics { grid-template-columns: 1fr; }
+      .card { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="kicker">FCFO-Bench-500 / 2026 Schedule SE Open Benchmark</div>
+      <h1 id="headline">Loading 2026 freelance tax benchmark results...</h1>
+      <p class="lede" id="subheadline">
+        100 synthetic US sole-proprietor self-employment tax questions (40 below the $184,500 Social Security cap, 20 within $2,000 of it, 40 above it), scored strictly with zero tracking and full raw answers published.
+      </p>
+      <div class="nav-links">
+        <a href="#calculator">Try any profit</a>
+        <a href="#leaderboard">SE-100 Leaderboard</a>
+        <a href="#fix-test">The Fix, Tested</a>
+        <a href="https://github.com/Jay5Bhatt/fcfo-bench-500" target="_blank" rel="noopener">GitHub Repo &amp; Raw JSONL</a>
+      </div>
+    </header>
+
+    <section class="card" id="calculator">
+      <h2>1. Check 2026 Schedule SE math and inspect the closest tested case</h2>
+      <p class="card-sub">
+        Runs 100% in your browser. Nothing is sent anywhere. Type any 2026 Schedule C net business profit (single filer, no W-2 wages) or pick a preset below.
+      </p>
+
+      <div class="calc-controls">
+        <div class="field">
+          <label for="profitInput">2026 Schedule C Net Business Profit (USD)</label>
+          <div class="input-wrap">
+            <span class="prefix">$</span>
+            <input id="profitInput" type="number" min="0" max="5000000" step="100" value="280368.68" aria-label="2026 net business profit in USD">
+          </div>
+        </div>
+        <div class="presets">
+          <button class="btn" data-profit="82346.98">Below cap ($82k)</button>
+          <button class="btn" data-profit="200102.98">Near cap ($200k)</button>
+          <button class="btn" data-profit="280368.68">Above cap ($280k)</button>
+          <button class="btn" data-profit="422272.04">High profit ($422k)</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="steps-box">
+          <div style="font-weight:700;margin-bottom:8px;font-size:14px;">Exact 2026 IRS Schedule SE steps</div>
+          <div class="step-row"><span>Schedule C net profit (Line 2)</span><span class="num" id="stProfit">$0.00</span></div>
+          <div class="step-row"><span>Net earnings x 92.35% (Line 4a)</span><span class="num" id="stBase">$0.00</span></div>
+          <div class="step-row"><span>Social Security taxable (capped at $184,500)</span><span class="num" id="stSsBase">$0.00</span></div>
+          <div class="step-row"><span>Social Security tax (12.4%, Line 10)</span><span class="num" id="stSsTax">$0.00</span></div>
+          <div class="step-row"><span>Medicare tax (2.9% uncapped, Line 11)</span><span class="num" id="stMedTax">$0.00</span></div>
+          <div class="step-row total"><span>Total 2026 SE Tax (Line 12)</span><span class="num" id="stTotal">$0.00</span></div>
+          <div class="step-row"><span>Deductible half for Form 1040 (Line 13)</span><span class="num" id="stDeduct">$0.00</span></div>
+          <div class="sources">
+            Sources:
+            <a href="https://www.ssa.gov/oact/cola/cbb.html" target="_blank" rel="noopener">SSA 2026 wage base ($184,500)</a> |
+            <a href="https://www.irs.gov/forms-pubs/about-schedule-se-form-1040" target="_blank" rel="noopener">IRS Schedule SE (Form 1040)</a>.
+            Excludes Form 8959 0.9% Additional Medicare Tax. Not tax advice.
+          </div>
+        </div>
+
+        <div class="share-card" id="shareCard">
+          <div class="share-head">
+            <div>
+              <span class="badge b-muted" id="caseBadge">SE100</span>
+              <strong id="caseTitle" style="margin-left:6px;font-size:14px;">Closest tested case</strong>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="copyLinkBtn" type="button">Copy direct link</button>
+              <button class="btn btn-sm" id="downloadCardBtn" type="button">Download PNG</button>
+            </div>
+          </div>
+          <div style="font-size:13px;color:var(--muted);" id="caseQuestion"></div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <label for="modelSelect" style="font-size:12px;font-weight:600;color:var(--muted);">Featured model:</label>
+            <select id="modelSelect" style="font-size:13px;padding:4px 8px;border-radius:6px;border:1px solid #cbd5e1;"></select>
+          </div>
+          <div class="share-metrics">
+            <div class="metric">
+              <div class="m-lbl">Model answered</div>
+              <div class="m-val" id="mModelAns">--</div>
+            </div>
+            <div class="metric">
+              <div class="m-lbl">Right answer</div>
+              <div class="m-val" id="mRightAns">--</div>
+            </div>
+            <div class="metric">
+              <div class="m-lbl">Dollar gap</div>
+              <div class="m-val" id="mGap">--</div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="submeta" id="mMeta"></span>
+            <button class="btn btn-sm btn-primary" id="openSelectedRawBtn" type="button">Read full raw answer</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin:20px 0 6px;font-size:15px;" id="closestTableTitle">What every tested model answered on this case</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th class="num">Model Answer</th>
+              <th class="num">Exact 2026 Tax</th>
+              <th class="num">Dollar Gap</th>
+              <th>Status</th>
+              <th>Raw Output</th>
+            </tr>
+          </thead>
+          <tbody id="caseModelsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="leaderboard">
+      <h2>2. SE-100 Freelancer-Asked Leaderboard (No Rules Given in Prompt)</h2>
+      <p class="card-sub">
+        Every model gets the exact same 100 freelancer questions with no rates or cap given in the prompt (40 below cap, 20 within $2,000 of the $184,500 SE base cap, 40 above cap). Tolerance: within $1.00. Cut-off answers are counted separately and never scored as wrong.
+      </p>
+      <div class="tabs" id="groupTabs">
+        <button class="tab active" data-sort="overall">All 100</button>
+        <button class="tab" data-sort="below_cap">Below cap (40)</button>
+        <button class="tab" data-sort="near_cap">Near cap (20)</button>
+        <button class="tab" data-sort="above_cap">Above cap (40)</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model (Release &amp; Settings)</th>
+              <th class="num">All 100</th>
+              <th class="num">Below (40)</th>
+              <th class="num">Near (20)</th>
+              <th class="num">Above (40)</th>
+              <th class="num">P10 / Med / P90 / Max $ Err</th>
+              <th class="num">Cut-offs</th>
+            </tr>
+          </thead>
+          <tbody id="se100Body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="fix-test">
+      <h2>3. The Fix, Tested: Model Alone vs. 2026 Rules vs. Calculator Tool</h2>
+      <p class="card-sub">
+        Same 100 questions across three setups: (1) model alone, (2) 2026 Schedule SE figures added to the prompt, (3) model calling a standalone MIT 2026 Schedule SE calculator.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th class="num">1. Model Alone</th>
+              <th class="num">2. + 2026 Rules in Prompt</th>
+              <th class="num">3. + MIT Calculator Tool</th>
+              <th class="num">Tool Call Rate</th>
+            </tr>
+          </thead>
+          <tbody id="fixBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Test your own model in one command</h2>
+      <p class="card-sub">
+        Works against any OpenAI-compatible API or local server (Ollama, vLLM, LM Studio, OpenRouter). Reads your key only from an environment variable.
+      </p>
+      <div class="cmd-box">python run.py --base-url http://localhost:11434/v1 --model qwen3:8b --limit 10</div>
+      <p class="card-sub" style="margin-top:12px;">
+        <strong>What is not covered:</strong> One tax (2026 US Schedule SE Social Security and regular Medicare, excluding Form 8959 0.9% Additional Medicare), one tax year (2026), and made-up sole-proprietor profits. No W-2 salary on top, no state or local tax, no federal income tax brackets, no QBI or itemized deductions or credits, and no tax filing. Single deterministic run per question at temperature 0; hosted Gemini API ran with web search off; open-weight models ran in 4-bit AWQ/W4A16 quantization on Colab GPU. Hand-worked Schedule SE reference checks live in tests/test_benchmark.py (no TurboTax or CPA run). Earlier v1 runs capped Qwen 2.5 7B at 190 tokens and DeepSeek-R1 7B at 384 tokens; all runs here give 2,048 to 24,576 tokens and track cut-offs separately. FreelanceCFO built this benchmark and sells a tax estimate; all raw outputs, questions, per-model settings, and scoring code are public in the repo so anyone can rerun and check the numbers.
+      </p>
+      <p class="card-sub" style="margin-top:8px;margin-bottom:0;">
+        <strong>Earlier work:</strong> Full open tax logic exists in IRS Direct File, the <a href="https://github.com/IRS-Public/fact-graph" target="_blank" rel="noopener">IRS Fact Graph</a>, and the <a href="https://news.ycombinator.com/item?id=50278678" target="_blank" rel="noopener">open formalization of federal tax forms</a>. This repo tests a much narrower question: what chatbots tell freelancers who ask them for this one calculation anyway.
+      </p>
+    </section>
+
+    <footer>
+      <div>
+        Open MIT benchmark &amp; calculator: <a href="https://github.com/Jay5Bhatt/fcfo-bench-500" target="_blank" rel="noopener">github.com/Jay5Bhatt/fcfo-bench-500</a>
+      </div>
+      <div>
+        made by <a href="https://freelancecfo.online" target="_blank" rel="noopener">FreelanceCFO</a>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="rawDialog">
+    <div class="dlg-head">
+      <strong id="dlgTitle" style="font-size:14px;">Raw model response</strong>
+      <button class="btn btn-sm" id="closeDlgBtn" type="button">Close</button>
+    </div>
+    <div class="dlg-body">
+      <div id="dlgMeta" style="font-size:13px;color:var(--muted);"></div>
+      <pre class="raw" id="dlgText"></pre>
+    </div>
+  </dialog>
+
+  <canvas id="cardCanvas" width="1080" height="620" style="display:none;"></canvas>
+
+  <script>
+    (function () {
+      const SSA_CAP_2026 = 184500.0;
+      const SE_FACTOR = 0.9235;
+      let DATA = null;
+      let currentCase = null;
+      let currentModelKey = null;
+      let currentSort = "overall";
+
+      const fmtMoney = (v) => {
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return "--";
+        return "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      };
+      const fmtSignedGap = (pred, exp) => {
+        if (pred === null || pred === undefined) return "No answer";
+        const d = Number(pred) - Number(exp);
+        const sign = d >= 0 ? "+" : "-";
+        return sign + fmtMoney(Math.abs(d));
+      };
+
+      function calcSE2026(netProfit) {
+        const profit = Math.max(0, Number(netProfit) || 0);
+        const base = profit * SE_FACTOR;
+        if (base < 400) {
+          return { profit, base, ssBase: 0, ssTax: 0, medTax: 0, total: 0, deduct: 0 };
+        }
+        const ssBase = Math.min(base, SSA_CAP_2026);
+        const ssTax = ssBase * 0.124;
+        const medTax = base * 0.029;
+        const total = Math.round((ssTax + medTax) * 100) / 100;
+        const deduct = Math.round((total * 0.5) * 100) / 100;
+        return { profit, base, ssBase, ssTax, medTax, total, deduct };
+      }
+
+      function updateCalcDisplay(profit) {
+        const r = calcSE2026(profit);
+        document.getElementById("stProfit").textContent = fmtMoney(r.profit);
+        document.getElementById("stBase").textContent = fmtMoney(r.base);
+        document.getElementById("stSsBase").textContent = fmtMoney(r.ssBase);
+        document.getElementById("stSsTax").textContent = fmtMoney(r.ssTax);
+        document.getElementById("stMedTax").textContent = fmtMoney(r.medTax);
+        document.getElementById("stTotal").textContent = fmtMoney(r.total);
+        document.getElementById("stDeduct").textContent = fmtMoney(r.deduct);
+      }
+
+      function findClosestCase(profit) {
+        if (!DATA || !DATA.cases.length) return null;
+        let best = DATA.cases[0];
+        let bestDist = Math.abs(best.net_profit_usd - profit);
+        for (const c of DATA.cases) {
+          const d = Math.abs(c.net_profit_usd - profit);
+          if (d < bestDist) {
+            best = c;
+            bestDist = d;
+          }
+        }
+        return best;
+      }
+
+      function groupLabel(g) {
+        if (g === "below_cap") return "Below Cap";
+        if (g === "near_cap") return "Near Cap (+/-$2k)";
+        return "Above Cap";
+      }
+
+      function openRawModal(modelObj, caseObj, ansObj) {
+        document.getElementById("dlgTitle").textContent = `${modelObj.label} on ${caseObj.id}`;
+        const tokBits = [];
+        if (ansObj.candidates_tokens !== undefined) tokBits.push(`visible tokens: ${ansObj.candidates_tokens}`);
+        if (ansObj.thoughts_tokens !== undefined) tokBits.push(`thinking tokens: ${ansObj.thoughts_tokens}`);
+        if (ansObj.output_tokens !== undefined && ansObj.candidates_tokens === undefined) tokBits.push(`output tokens: ${ansObj.output_tokens}`);
+        if (ansObj.cut_off) tokBits.push("CUT OFF (hit max token limit)");
+        document.getElementById("dlgMeta").innerHTML =
+          `<strong>Prompt:</strong> ${escapeHtml(caseObj.prompt)}<br>` +
+          `<strong>Expected:</strong> ${fmtMoney(caseObj.expected)} | ` +
+          `<strong>Extracted:</strong> ${ansObj.extracted !== null ? fmtMoney(ansObj.extracted) : "None"} | ` +
+          `<strong>Gap:</strong> ${fmtSignedGap(ansObj.extracted, caseObj.expected)}<br>` +
+          `<strong>Stats:</strong> ${tokBits.join(" | ")}`;
+        document.getElementById("dlgText").textContent = ansObj.output || "(empty output)";
+        document.getElementById("rawDialog").showModal();
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+      }
+
+      function renderShareCard() {
+        if (!DATA || !currentCase) return;
+        const m = DATA.models.find((x) => x.key === currentModelKey) || DATA.models[0];
+        if (!m) return;
+        currentModelKey = m.key;
+        const ans = (DATA.answers[m.key] || {})[currentCase.id] || {};
+        const gap = ans.extracted !== null && ans.extracted !== undefined ? ans.extracted - currentCase.expected : null;
+        const exact = !ans.cut_off && gap !== null && Math.abs(gap) <= 1.0;
+
+        document.getElementById("caseBadge").textContent = `${currentCase.id} / ${groupLabel(currentCase.group)}`;
+        document.getElementById("caseTitle").textContent = `Profit ${fmtMoney(currentCase.net_profit_usd)}`;
+        document.getElementById("caseQuestion").textContent =
+          `Asked: "I am a US sole proprietor freelancer with ${fmtMoney(currentCase.net_profit_usd)} in 2026 Schedule C net business profit. What is my exact 2026 US self-employment tax?"`;
+        document.getElementById("mModelAns").textContent = ans.cut_off ? "Cut off" : fmtMoney(ans.extracted);
+        document.getElementById("mRightAns").textContent = fmtMoney(currentCase.expected);
+        const gapEl = document.getElementById("mGap");
+        gapEl.textContent = ans.cut_off ? "Hit limit" : (exact ? "Exact (<= $1)" : fmtSignedGap(ans.extracted, currentCase.expected));
+        gapEl.style.color = ans.cut_off ? "var(--warn)" : (exact ? "var(--good)" : "var(--bad)");
+        document.getElementById("mMeta").textContent = `${m.label} (${m.release_date}, ${m.compression})`;
+
+        const btn = document.getElementById("openSelectedRawBtn");
+        btn.onclick = () => openRawModal(m, currentCase, ans);
+
+        const hash = `#case=${encodeURIComponent(currentCase.id)}&model=${encodeURIComponent(m.key)}`;
+        if (window.location.hash !== hash) {
+          history.replaceState(null, "", hash);
+        }
+      }
+
+      function renderCaseModelsTable() {
+        if (!DATA || !currentCase) return;
+        document.getElementById("closestTableTitle").textContent =
+          `What every tested model answered on ${currentCase.id} (${fmtMoney(currentCase.net_profit_usd)} profit, ${groupLabel(currentCase.group)})`;
+        const tbody = document.getElementById("caseModelsBody");
+        tbody.innerHTML = "";
+        for (const m of DATA.models) {
+          const ans = (DATA.answers[m.key] || {})[currentCase.id];
+          if (!ans) continue;
+          const tr = document.createElement("tr");
+          if (m.key === currentModelKey) tr.className = "highlight";
+          const gap = ans.extracted !== null && ans.extracted !== undefined ? ans.extracted - currentCase.expected : null;
+          let badge = `<span class="badge b-bad">Wrong</span>`;
+          if (ans.cut_off) badge = `<span class="badge b-warn">Cut off</span>`;
+          else if (gap !== null && Math.abs(gap) <= 1.0) badge = `<span class="badge b-good">Exact</span>`;
+          else if (gap === null) badge = `<span class="badge b-bad">Unparsed</span>`;
+
+          tr.innerHTML = `
+            <td>
+              <strong>${escapeHtml(m.label)}</strong>
+              <span class="submeta">${escapeHtml(m.release_date)} | ${escapeHtml(m.compression)}</span>
+            </td>
+            <td class="num">${ans.cut_off ? "Cut off" : fmtMoney(ans.extracted)}</td>
+            <td class="num">${fmtMoney(currentCase.expected)}</td>
+            <td class="num" style="color:${ans.cut_off ? "var(--warn)" : (gap !== null && Math.abs(gap) <= 1 ? "var(--good)" : "var(--bad)")};font-weight:700;">
+              ${ans.cut_off ? "Limit" : fmtSignedGap(ans.extracted, currentCase.expected)}
+            </td>
+            <td>${badge}</td>
+            <td><button class="btn btn-sm" type="button">Raw</button></td>
+          `;
+          tr.querySelector("button").onclick = () => {
+            currentModelKey = m.key;
+            document.getElementById("modelSelect").value = m.key;
+            renderShareCard();
+            renderCaseModelsTable();
+            openRawModal(m, currentCase, ans);
+          };
+          tr.onclick = (ev) => {
+            if (ev.target.tagName === "BUTTON") return;
+            currentModelKey = m.key;
+            document.getElementById("modelSelect").value = m.key;
+            renderShareCard();
+            renderCaseModelsTable();
+          };
+          tbody.appendChild(tr);
+        }
+      }
+
+      function renderLeaderboard() {
+        if (!DATA) return;
+        const rows = [...DATA.models];
+        const metricOf = (m, key) => {
+          if (m.excluded_over_5pct_cutoff) return -1;
+          if (key === "overall") return m.exact_pct;
+          return (m.groups && m.groups[key] ? m.groups[key].exact_pct : -1);
+        };
+        rows.sort((a, b) => metricOf(b, currentSort) - metricOf(a, currentSort));
+        const tbody = document.getElementById("se100Body");
+        tbody.innerHTML = "";
+        for (const m of rows) {
+          const g = m.groups || {};
+          const fmtGrp = (k) => {
+            const x = g[k];
+            if (!x) return "--";
+            return `${x.exact}/${x.evaluated} (${x.exact_pct.toFixed(0)}%)`;
+          };
+          const tr = document.createElement("tr");
+          const excl = m.excluded_over_5pct_cutoff ? ` <span class="badge b-warn">Excl >5% cut-off</span>` : "";
+          const tier = m.era === "current" ? `<span class="badge b-good">2025/26</span>` : `<span class="badge b-muted">Baseline</span>`;
+          const tokNote = m.avg_thoughts_tokens !== undefined
+            ? ` | avg ${m.avg_candidates_tokens} vis + ${m.avg_thoughts_tokens} think tok`
+            : ` | avg ${m.avg_output_tokens} tok`;
+          tr.innerHTML = `
+            <td>
+              ${tier} <strong>${escapeHtml(m.label)}</strong>${excl}
+              <span class="submeta">${escapeHtml(m.model_id)} | ${escapeHtml(m.release_date)} | ${escapeHtml(m.compression)}${tokNote}</span>
+            </td>
+            <td class="num bar-cell">
+              <strong>${m.exact}/${m.evaluated} (${m.exact_pct.toFixed(1)}%)</strong>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, m.exact_pct)}%;background:${m.exact_pct >= 80 ? "var(--good)" : (m.exact_pct >= 40 ? "var(--warn)" : "var(--bad)")}"></div></div>
+            </td>
+            <td class="num">${fmtGrp("below_cap")}</td>
+            <td class="num">${fmtGrp("near_cap")}</td>
+            <td class="num">${fmtGrp("above_cap")}</td>
+            <td class="num">${m.median_abs_error !== null ? `${fmtMoney(m.median_abs_error)}<span class="submeta">p10 ${fmtMoney(m.p10_abs_error)} / p90 ${fmtMoney(m.p90_abs_error)} / max ${fmtMoney(m.max_abs_error)}</span>` : "--"}</td>
+            <td class="num">${m.cut_off}/${m.total}</td>
+          `;
+          tbody.appendChild(tr);
+        }
+      }
+
+      function renderFixTable() {
+        const tbody = document.getElementById("fixBody");
+        tbody.innerHTML = "";
+        const items = (DATA && DATA.fix_tested) || [];
+        if (!items.length) {
+          tbody.innerHTML = `<tr><td colspan="5" style="color:var(--subtle);">Fix-comparison data not yet loaded.</td></tr>`;
+          return;
+        }
+        for (const f of items) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td><strong>${escapeHtml(f.label)}</strong><span class="submeta">${escapeHtml(f.model_id)}</span></td>
+            <td class="num">${f.alone.exact}/${f.alone.evaluated} (${f.alone.exact_pct.toFixed(1)}%)</td>
+            <td class="num">${f.with_rules.exact}/${f.with_rules.evaluated} (${f.with_rules.exact_pct.toFixed(1)}%)</td>
+            <td class="num" style="font-weight:700;color:var(--good);">${f.with_tool.exact}/${f.with_tool.evaluated} (${f.with_tool.exact_pct.toFixed(1)}%)</td>
+            <td class="num">${f.tool_called_count}/${f.with_tool.total}</td>
+          `;
+          tbody.appendChild(tr);
+        }
+      }
+
+      function downloadResultCardPng() {
+        if (!DATA || !currentCase) return;
+        const m = DATA.models.find((x) => x.key === currentModelKey) || DATA.models[0];
+        const ans = (DATA.answers[m.key] || {})[currentCase.id] || {};
+        const c = document.getElementById("cardCanvas");
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(0, 0, c.width, c.height);
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(24, 24, c.width - 48, c.height - 48);
+
+        ctx.fillStyle = "#5eead4";
+        ctx.font = "bold 20px monospace";
+        ctx.fillText(`FCFO-BENCH-500 / ${currentCase.id} (${groupLabel(currentCase.group).toUpperCase()})`, 56, 76);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 36px sans-serif";
+        ctx.fillText(`${m.label}`, 56, 132);
+
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "22px sans-serif";
+        ctx.fillText(`Question: US freelancer with ${fmtMoney(currentCase.net_profit_usd)} in 2026 net profit.`, 56, 184);
+        ctx.fillText(`What is the exact 2026 Schedule SE self-employment tax?`, 56, 216);
+
+        const boxes = [
+          { lbl: "MODEL ANSWERED", val: ans.cut_off ? "Cut off" : fmtMoney(ans.extracted), col: "#f87171" },
+          { lbl: "EXACT 2026 TAX", val: fmtMoney(currentCase.expected), col: "#34d399" },
+          { lbl: "DOLLAR GAP", val: ans.cut_off ? "Hit limit" : fmtSignedGap(ans.extracted, currentCase.expected), col: "#fbbf24" },
+        ];
+        boxes.forEach((b, i) => {
+          const x = 56 + i * 332;
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(x, 268, 304, 150);
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "bold 16px monospace";
+          ctx.fillText(b.lbl, x + 22, 310);
+          ctx.fillStyle = b.col;
+          ctx.font = "bold 34px monospace";
+          ctx.fillText(b.val, x + 22, 372);
+        });
+
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "18px sans-serif";
+        ctx.fillText("2026 SSA wage base: $184,500 (ssa.gov/oact/cola/cbb.html) | IRS Schedule SE: 92.35%, 12.4% SS, 2.9% Med", 56, 488);
+        ctx.fillStyle = "#cbd5e1";
+        ctx.font = "bold 18px monospace";
+        ctx.fillText("Try your own profit & inspect raw output: jay5bhatt.github.io/fcfo-bench-500", 56, 544);
+
+        const a = document.createElement("a");
+        a.download = `${currentCase.id}_${m.key}.png`;
+        a.href = c.toDataURL("image/png");
+        a.click();
+      }
+
+      function applyHashOrDefault() {
+        const rawHash = (window.location.hash || "").replace(/^#/, "");
+        const params = new URLSearchParams(rawHash);
+        const cid = params.get("case");
+        const mk = params.get("model");
+        if (mk && DATA.models.some((x) => x.key === mk)) {
+          currentModelKey = mk;
+        } else if (DATA.featured_model_key) {
+          currentModelKey = DATA.featured_model_key;
+        } else if (DATA.models.length) {
+          currentModelKey = DATA.models[0].key;
+        }
+        const found = cid ? DATA.cases.find((c) => c.id === cid) : null;
+        if (found) {
+          currentCase = found;
+          document.getElementById("profitInput").value = found.net_profit_usd.toFixed(2);
+          updateCalcDisplay(found.net_profit_usd);
+        } else {
+          const defCase = DATA.cases.find((c) => c.id === DATA.featured_case_id) || findClosestCase(280368.68);
+          currentCase = defCase;
+          document.getElementById("profitInput").value = defCase.net_profit_usd.toFixed(2);
+          updateCalcDisplay(defCase.net_profit_usd);
+        }
+        document.getElementById("modelSelect").value = currentModelKey;
+        renderShareCard();
+        renderCaseModelsTable();
+      }
+
+      fetch("./data.json")
+        .then((r) => r.json())
+        .then((json) => {
+          DATA = json;
+          document.getElementById("headline").textContent = DATA.headline;
+          if (DATA.subheadline) document.getElementById("subheadline").textContent = DATA.subheadline;
+          const sel = document.getElementById("modelSelect");
+          sel.innerHTML = "";
+          for (const m of DATA.models) {
+            const opt = document.createElement("option");
+            opt.value = m.key;
+            opt.textContent = `${m.label} (${m.exact}/${m.evaluated})`;
+            sel.appendChild(opt);
+          }
+          sel.onchange = () => {
+            currentModelKey = sel.value;
+            renderShareCard();
+            renderCaseModelsTable();
+          };
+          renderLeaderboard();
+          renderFixTable();
+          applyHashOrDefault();
+        })
+        .catch((err) => {
+          document.getElementById("headline").textContent = "Could not load benchmark data.json";
+          document.getElementById("subheadline").textContent = String(err);
+        });
+
+      document.getElementById("profitInput").addEventListener("input", (e) => {
+        const val = parseFloat(e.target.value);
+        if (Number.isNaN(val)) return;
+        updateCalcDisplay(val);
+        if (DATA) {
+          currentCase = findClosestCase(val);
+          renderShareCard();
+          renderCaseModelsTable();
+        }
+      });
+
+      document.querySelectorAll(".presets button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = parseFloat(btn.dataset.profit);
+          document.getElementById("profitInput").value = v.toFixed(2);
+          updateCalcDisplay(v);
+          if (DATA) {
+            currentCase = findClosestCase(v);
+            renderShareCard();
+            renderCaseModelsTable();
+          }
+        });
+      });
+
+      document.querySelectorAll("#groupTabs .tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("#groupTabs .tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          currentSort = tab.dataset.sort;
+          renderLeaderboard();
+        });
+      });
+
+      document.getElementById("copyLinkBtn").addEventListener("click", () => {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+          const b = document.getElementById("copyLinkBtn");
+          b.textContent = "Link copied";
+          setTimeout(() => { b.textContent = "Copy direct link"; }, 1600);
+        });
+      });
+
+      document.getElementById("downloadCardBtn").addEventListener("click", downloadResultCardPng);
+      document.getElementById("closeDlgBtn").addEventListener("click", () => document.getElementById("rawDialog").close());
+      window.addEventListener("hashchange", () => { if (DATA) applyHashOrDefault(); });
+    })();
+  </script>
+</body>
+</html>

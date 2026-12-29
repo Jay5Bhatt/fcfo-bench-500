@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "schedule-se-2026"
+version = "0.1.0"
+description = "Standalone MIT-licensed 2026 IRS Schedule SE (Form 1040) self-employment tax calculator with line-by-line steps."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+keywords = ["tax", "schedule-se", "self-employment", "1099", "2026", "irs"]
+
+[project.urls]
+Homepage = "https://github.com/Jay5Bhatt/fcfo-bench-500"
+Repository = "https://github.com/Jay5Bhatt/fcfo-bench-500"
+
+[tool.setuptools]
+py-modules = ["schedule_se_2026"]
+package-dir = {"schedule_se_2026" = "."}
