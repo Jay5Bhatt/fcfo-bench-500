@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
 Generate FCFO-Bench-500 (MIT License):
-500 deterministic, 2026 IRS-verified freelance tax & cashflow runway benchmark cases.
+500 deterministic synthetic freelance tax & cashflow runway benchmark cases.
+Uses the 2026 Schedule SE formula and SSA wage base ($184,500).
 Categories:
-  - us_2026_se_tax (200 cases): Schedule SE 92.35% net factor, 12.4% OASDI capped at $184,500 (2026 SSA), 2.9% Medicare
-  - runway_days (150 cases): Spendable cash after tax reserve divided by monthly fixed burn * 30
-  - non_us_flat_tax (150 cases): Net profit * flat reserve % (UK/IN/EU/CA solo operators)
+  - us_2026_se_tax (200 cases): 2026 Schedule SE 92.35% net factor, 12.4% OASDI capped at $184,500 (2026 SSA), 2.9% Medicare
+  - runway_days (150 cases): Tax-adjusted net runway formula ((cash - tax_reserve) / monthly_burn) * 30
+    (synthetic benchmark formula; distinct from FreelanceCFO app src/lib/runway.ts which uses total cash on hand)
+  - non_us_flat_tax (150 cases): Net profit * flat reserve % (non-US solo operators)
 """
 import json
 import random
@@ -34,7 +36,7 @@ def generate():
             "expected": expected,
             "tolerance_abs": 1.0,
             "unit": "USD",
-            "rule_citation": "IRS Schedule SE (2026) & SSA 2026 OASDI wage base ($184,500): 92.35% net earnings; 12.4% OASDI up to $184,500 + 2.9% Medicare",
+            "rule_citation": "Uses the 2026 Schedule SE formula and SSA wage base ($184,500): 92.35% net earnings; 12.4% OASDI up to $184,500 + 2.9% Medicare",
         })
 
     for i in range(1, 151):
@@ -55,7 +57,7 @@ def generate():
             "expected": expected,
             "tolerance_abs": 0.5,
             "unit": "days",
-            "rule_citation": "FreelanceCFO Runway Formula: ((cash - tax_reserve) / monthly_burn) * 30",
+            "rule_citation": "Tax-Adjusted Net Runway Formula (synthetic benchmark formula, distinct from app src/lib/runway.ts): ((cash - tax_reserve) / monthly_burn) * 30",
         })
 
     for i in range(1, 151):
