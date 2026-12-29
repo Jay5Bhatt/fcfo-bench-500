@@ -40,6 +40,7 @@ Every prompt explicitly supplies the formula and 2026 constants (`92.35%` factor
 
 > **Notes on Table A & Production Check:**
 > - **FreelanceCFO row:** Kept separate from the 30-case LLM prompt tables so denominators never mix. Verified on all **200/200** `us_2026_se_tax` cases (`results/freelancecfo_prod_se_200_preds.jsonl`); runway and non-US flat tax are `N/A`.
+> - **Gemini 2.5 Flash scope:** Gemini 2.5 Flash is a small, older hosted model and ran with thinking off (`thinkingBudget=0`).
 > - **\*Extraction transparency:** `evaluate.py` extracts the number after `FINAL:` (post-`</think>`). `Qwen/Qwen2.5-Math-7B-Instruct` and `deepseek-ai/DeepSeek-R1-Distill-Qwen-7B` emitted LaTeX `\boxed{<number>}` on all 90 given-rules cases instead of `FINAL:`; rather than penalizing format style as `no_final`, `evaluate.py` parses `\boxed{<number>}` strictly as a fallback when `FINAL:` is absent and logs exact extraction counts in `results/leaderboard.json` (`extract_sources`). Any record with `cut_off: true` is always counted as `truncated`, never exact or wrong.
 > - **What the raw answers show on Given-Rules:** When given the rules and room to finish, `gemini-2.5-flash` gets **88/90 exact (90/90 within 1%, max error $1.53)**, and `Qwen 2.5 14B` gets **89/90 within 1%** (30/30 SE cases within 1%, median error `$16.36`, missing the `$1.00` bar only from multi-digit decimal multiplication drift). Smaller 4-bit models show larger arithmetic and formula errors on multi-step SE tax (median errors `$177` to `$5,546`).
 
@@ -60,7 +61,7 @@ Same 30 net profits (`SE-001..030`), asked the way a real freelancer asks an LLM
 | *DeepSeek-R1-Distill 7B (excluded: `>5%` cut-off)* | *Excluded* | *N/A* | *27* | *2 (6.7%)* | *$1,424.96 / $17,750.54* | *0/30* | *0/30* | *0/30* | *0/30* |
 
 > **What the raw answers show on Freelancer-Asked SE-30:**
-> - **Stale wage base on frontier API (`gemini-2.5-flash`):** Applied `92.35%` on all `30/30` cases, so every profit below the Social Security cap passed cleanly (`23/30`). On high-earning cases above the cap, it cited the stale 2025 `$176,100` cap in `26/30` raw outputs (and 2024 `$168,600` in `6/30`), producing errors up to **`$1,041.72`**.
+> - **Old wage base on Gemini 2.5 Flash (hosted, thinking off):** it applied `92.35%` in all `30/30` answers and got `23/30` exact. Only 3 of the 30 profits are above the 2026 cap, and it missed all 3: two used the 2025 cap of `$176,100` and one used a projected `$179,300`, for errors up to **`$1,041.72`**. The other 4 misses were arithmetic slips of `$1.38` to `$15.30`. It named `$176,100` in 26 of 30 answers.
 > - **Omitted `92.35%` factor on open weights:** `Qwen 2.5 14B` (which landed within 1% on `30/30` when given the rules) mentioned `92.35%` in `0/30` freelancer-asked outputs, applying `15.3%` directly to `100%` of net profit (`median error $1,575.29`, `max error $4,344.26`). `Qwen 2.5 7B` (`0/30`) and `Qwen 2.5 Math 7B` (`0/30`) showed the exact same omission.
 > - **Cut-off rule:** `DeepSeek-R1-Distill-Qwen-7B` hit its `8,192`-token limit on `2/30` (`6.7%`) knowledge prompts (`SE-010`, `SE-026`) and is excluded from the Table B ranking per the `>5%` cut-off rule; its raw output remains published at `results/raw/deepseek_r1_7b_8192_knowledge_se30.jsonl`.
 

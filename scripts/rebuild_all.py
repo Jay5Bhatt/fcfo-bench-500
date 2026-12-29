@@ -178,7 +178,7 @@ def render_chart(lb: dict, out_path: Path):
     draw.text((60, 137), "Prompt includes 92.35%, $184,500 cap, 12.4% & 2.9% rates", fill=MUTED, font=f_small)
 
     draw.text((650, 114), "B. Freelancer-Asked 2026 SE Tax (n=30, NO rules given)", fill=TEXT, font=f_sec)
-    draw.text((650, 137), "Real prompt without $184,500 cap or 92.35% factor spoon-fed", fill=MUTED, font=f_small)
+    draw.text((650, 137), "Prompt gives no rates, factor or cap", fill=MUTED, font=f_small)
 
     fcfo_se = lb["freelancecfo_prod"]["us_2026_se_tax"]
 
