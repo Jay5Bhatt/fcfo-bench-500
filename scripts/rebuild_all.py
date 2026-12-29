@@ -31,7 +31,7 @@ MODEL_SPECS = [
         "label": "Gemini 2.5 Flash",
         "model_id": "gemini-2.5-flash",
         "family": "Google (Free API)",
-        "compression": "Hosted API (thinkingBudget=0)",
+        "compression": "Hosted API (default thinking)",
         "max_new_tokens": 4096,
         "temperature": 0.0,
         "given_file": "gemini_25_flash.jsonl",
